@@ -11,6 +11,8 @@ import {
   escHtml,
   renderInlineYellowStars,
 } from '../../src/ui/ui-helpers.js';
+import { renderBooksCollectionHtml } from '../../src/ui/book-views.js';
+import { renderAuthorsDirectoryHtml, renderFormImagePreview } from '../../src/ui/author-views.js';
 
 describe('ui-helpers & dual Ghost SVGs', () => {
   it('escapes XSS characters cleanly in escHtml', () => {
@@ -161,5 +163,50 @@ describe('ui-helpers & dual Ghost SVGs', () => {
     expect(nodes['#toast'].textContent).toBe('');
     expect(nodes['#searchInput'].attrs.value).toBe('');
     expect(dimmedCard.classList.has('is-dimmed')).toBe(false);
+  });
+
+  it('renders Books Collection, Authors Directory, and Form Image Previews with zero inline handlers', () => {
+    // Arrange
+    const author = {
+      id: 'isaac-asimov',
+      name: 'Isaac Asimov',
+      openlibrary_key: 'OL34221A',
+      photo_url: 'https://covers.openlibrary.org/a/olid/OL34221A-M.jpg?default=false',
+      bookCount: 1,
+    };
+    const book = {
+      id: 'isaac-asimov--foundation',
+      author_id: 'isaac-asimov',
+      title: 'Foundation',
+      author: 'Isaac Asimov',
+      genre: 'Science Fiction',
+      status: 'completed',
+      rating: 5,
+      cover_url: 'https://covers.openlibrary.org/b/id/8231991-M.jpg?default=false',
+    };
+    const previewEl = { innerHTML: '' };
+
+    // Act
+    const booksHtml = renderBooksCollectionHtml([book], [author]);
+    const emptyBooksHtml = renderBooksCollectionHtml([], []);
+    const authorsHtml = renderAuthorsDirectoryHtml([author, { id: 'no-photo', name: 'New Author', photo_url: null, bookCount: 0 }]);
+    const emptyAuthorsHtml = renderAuthorsDirectoryHtml([]);
+    renderFormImagePreview(previewEl, 'book', book.cover_url, book);
+    const bookImgPreview = previewEl.innerHTML;
+    renderFormImagePreview(previewEl, 'author', null, { name: 'New Author' });
+    const authorGhostPreview = previewEl.innerHTML;
+
+    // Assert
+    expect(booksHtml).toContain('Foundation');
+    expect(booksHtml).toContain('data-fallback-book-id="isaac-asimov--foundation"');
+    expect(booksHtml).toContain('Your rating: 5★');
+    expect(booksHtml).not.toContain('onclick=');
+    expect(booksHtml).not.toContain('onerror=');
+    expect(emptyBooksHtml).toContain('No books match');
+    expect(authorsHtml).toContain('OLID: OL34221A');
+    expect(authorsHtml).toContain('ghost-author-svg');
+    expect(emptyAuthorsHtml).toContain('No authors found');
+    expect(bookImgPreview).toContain('https://covers.openlibrary.org/b/id/8231991-M.jpg');
+    expect(authorGhostPreview).toContain('ghost-author-svg');
   });
 });
