@@ -13,6 +13,8 @@ import {
 } from '../../src/ui/ui-helpers.js';
 import { renderBooksCollectionHtml } from '../../src/ui/book-views.js';
 import { renderAuthorsDirectoryHtml, renderFormImagePreview } from '../../src/ui/author-views.js';
+import { buildBookPopupBodyHtml } from '../../src/ui/dual-popup.js';
+import { buildPrintAnnexHtml, buildPrintIndexHtml } from '../../src/ui/export-print.js';
 
 describe('ui-helpers & dual Ghost SVGs', () => {
   it('escapes XSS characters cleanly in escHtml', () => {
@@ -208,5 +210,36 @@ describe('ui-helpers & dual Ghost SVGs', () => {
     expect(emptyAuthorsHtml).toContain('No authors found');
     expect(bookImgPreview).toContain('https://covers.openlibrary.org/b/id/8231991-M.jpg');
     expect(authorGhostPreview).toContain('ghost-author-svg');
+  });
+
+  it('renders floating Pop-up body and Print Index/Annex HTML with internal #anexo links', () => {
+    // Arrange
+    const author = { id: 'isaac-asimov', name: 'Isaac Asimov', openlibrary_key: 'OL34221A', photo_url: null };
+    const book = {
+      id: 'isaac-asimov--foundation',
+      author_id: 'isaac-asimov',
+      title: 'Foundation',
+      author: 'Isaac Asimov',
+      genre: 'Science Fiction',
+      status: 'completed',
+      rating: 5,
+      cover_url: null,
+      date_added: '2026-12-30T00:00:00.000Z',
+      date_completed: '2026-12-30T02:00:00.000Z',
+    };
+
+    // Act
+    const popupHtml = buildBookPopupBodyHtml(book, author);
+    const indexHtml = buildPrintIndexHtml([book]);
+    const annexHtml = buildPrintAnnexHtml([book]);
+
+    // Assert
+    expect(popupHtml).toContain('OL34221A');
+    expect(popupHtml).toContain('data-refresh-cover="isaac-asimov--foundation"');
+    expect(popupHtml).toContain('openlibrary.org/search');
+    expect(indexHtml).toContain('href="#anexo-isaac-asimov--foundation"');
+    expect(annexHtml).toContain('id="anexo-isaac-asimov--foundation"');
+    expect(annexHtml).toContain('href="#card-isaac-asimov--foundation"');
+    expect(annexHtml).toContain('href="#printIndex"');
   });
 });
