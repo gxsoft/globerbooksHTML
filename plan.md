@@ -8,28 +8,34 @@ GloberBooks is a **100% browser-only, single-file self-contained HTML applicatio
 
 ```mermaid
 flowchart TD
-    User["User Browser (Online for HTTPS Covers)"] --> UI["UI Layer (Card/List Views, Dual Pop-ups, Print PDF)"]
+    User["User Browser (Online for Open Library & HTTPS Images)"] --> UI["UI Layer (Books Card/List + 5-Star Yellow Rating, Authors Dir, Dual Pop-ups, Print PDF)"]
     UI --> |"Events (data-* delegation)"| Router["VirtualRouter (/api/v1/*)"]
     Router --> BookCtrl["BookController"]
+    Router --> AuthorCtrl["AuthorController (/authors & /lookup/*)"]
     Router --> DbCtrl["DatabaseController"]
-    BookCtrl --> BookSvc["BookService (Business Rules)"]
-    DbCtrl --> DbSvc["DatabaseService (Export/Import/Reset)"]
-    BookSvc --> Validators["Validators (Book, Status, Rating, Cover URL, Slug ID)"]
-    DbSvc --> SnapVal["SnapshotValidator (Schema & Prototype-Pollution Guard)"]
-    BookSvc --> Store["JsonDocumentStore (Simulated NoSQL JSON Repo)"]
+    BookCtrl --> BookSvc["BookService (Business Rules + author_id Link)"]
+    AuthorCtrl --> AuthorSvc["AuthorService (Author CRUD + Photo URL)"]
+    AuthorCtrl --> OlSvc["OpenLibraryLookupService (Read-Only Search API)"]
+    DbCtrl --> DbSvc["DatabaseService (Export/Import/Reset Books + Authors)"]
+    BookSvc --> Validators["Validators (Book, Author, URL, Slug ID)"]
+    AuthorSvc --> Validators
+    DbSvc --> SnapVal["SnapshotValidator (Books + Authors Schema & Prototype Guard)"]
+    BookSvc --> Store["JsonDocumentStore (collections: books + authors)"]
+    AuthorSvc --> Store
     DbSvc --> Store
     Store --> Adapter["SafeStorageAdapter (localStorage try/catch + Memory Fallback)"]
-    Seed["APP_DATA (120-Book English Seed)"] --> Store
+    Seed["APP_DATA (120 Open Library Books + 12 Authors)"] --> Store
     Meta["APP_META (Version, Changelog, Title)"] --> UI
+    OlSvc -.-> |"HTTPS fetch (injected fetchImpl in tests)"| OL["Open Library Public API"]
 ```
 
 ### Layered Structure Explanation
 
-1. **UI Layer (`src/ui/`):** Renders Card View, List View, sticky Header, filters/search, modals, Ghost Cover + Refresh controls, simultaneous Solarized Spotlight Popover + Draggable/Resizable Pop-up, sanitized HTML export, and interactive `@media print` A4 Annex. Reads exclusively from `APP_META`, `APP_DATA`, and responses from `VirtualRouter`.
-2. **Virtual API / Controller Layer (`src/controllers/`):** `VirtualRouter` dispatches `/api/v1/*` requests (`GET`, `POST`, `PUT`, `DELETE`) to `BookController` and `DatabaseController`, translating inputs into `{ status, body }` REST envelopes (`200`, `201`, `400`, `404`, `409`, `500`) and catching typed `AppError` exceptions into the constitutional JSON error format.
-3. **Service Layer (`src/services/`):** `BookService` and `DatabaseService` enforce all domain business rules (`BR-001`–`BR-004`), deterministic slug ID generation, status state machine (`completed -> reading` forbidden, `completed -> unread` requires `confirm: true`), rating integrity, duplicate detection, 250-book MVP capacity (`MAX_BOOKS`), and append-only JSON import collision skipping.
-4. **Validation & Error Layer (`src/validators/`, `src/errors/`):** Pure, side-effect-free validation functions and typed `AppError` subclasses (`ValidationError`, `NotFoundError`, `ConflictError`).
-5. **Data Access Layer (`src/repositories/`):** `JsonDocumentStore` implements a lightweight NoSQL JSON document repository (`findAll`, `findById`, `findOne`, `insertOne`, `updateOne`, `deleteOne`, `exportSnapshot`, `replaceAll`) isolated per generic profile (`DEMO` / `TEST`) over an injected `SafeStorageAdapter`.
+1. **UI Layer (`src/ui/`):** Renders Books Card/List Views (with inline 5-star yellow SVG ratings `#f5c518` and author avatars), Authors directory/management view, sticky Header, filters/search, manual Book/Author forms with automatic Open Library image lookup, dual Ghost SVGs (Book Cover + Author Avatar), simultaneous Solarized Spotlight Popover + Draggable/Resizable Pop-up, sanitized HTML export, and interactive `@media print` A4 Annex. Reads exclusively from `APP_META`, `APP_DATA`, and responses from `VirtualRouter`.
+2. **Virtual API / Controller Layer (`src/controllers/`):** `VirtualRouter` dispatches `/api/v1/*` requests (`GET`, `POST`, `PUT`, `DELETE`) across `BookController`, `AuthorController`, and `DatabaseController`, translating inputs into `{ status, body }` REST envelopes (`200`, `201`, `400`, `404`, `409`, `500`) and catching typed `AppError` exceptions into the constitutional JSON error format.
+3. **Service Layer (`src/services/`):** `BookService`, `AuthorService`, `DatabaseService`, and `OpenLibraryLookupService` enforce all domain business rules (`BR-001`–`BR-005`), deterministic slug IDs, book-author linkage, status state machine, rating integrity, duplicate detection, 250-book MVP capacity, append-only JSON import across both collections, and safe Open Library cover/photo lookup.
+4. **Validation & Error Layer (`src/validators/`, `src/errors/`):** Pure, side-effect-free validation functions (`book-validator`, `author-validator`, `snapshot-validator`) and typed `AppError` subclasses (`ValidationError`, `NotFoundError`, `ConflictError`).
+5. **Data Access Layer (`src/repositories/`):** `JsonDocumentStore` implements a lightweight multi-collection NoSQL JSON document repository (`books` and `authors`) isolated per generic profile (`DEMO` / `TEST`) over an injected `SafeStorageAdapter`.
 
 ### Rationale for Architectural Choices
 
@@ -45,7 +51,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- |
 | **Runtime Frontend** | Plain HTML5 + CSS3 + Vanilla JS | Zero runtime dependencies, zero CDNs, v4.0 self-contained HTML | Approved (Phase 1) |
 | **Runtime Persistence** | Browser `localStorage` + In-Memory Fallback | Simulated NoSQL JSON Document Store per profile (`DEMO`/`TEST`), wrapped in `try/catch` | Approved (Phase 1) |
-| **Runtime Cover Art** | Remote `https://` `cover_url` + Inline SVG Ghost Cover | Connected browser covers with `referrerpolicy="no-referrer"`, `loading="lazy"`, Ghost Cover fallback | Approved (Phases 1–2) |
+| **Runtime Images & Lookup** | Remote `https://` covers/photos + Open Library read-only API + Dual Ghost SVGs | Connected browser covers, author photos, auto-lookup on manual entry, dedicated Book & Author Ghost SVGs | Approved (Amendment v1.1) |
 | **Dev Build Assembler** | Node.js v22 built-in `fs`/`path` (`scripts/build-html.js`) | Zero npm build deps; deterministic single-file output | Approved (Phase 1) |
 | **Dev Test Runner** | `vitest` (`^3.2.4` — devDependency only) | Mandated in Section 2 & 10 for AAA unit/integration tests | **FLAGGED FOR APPROVAL (`ASK FIRST`)** |
 | **Dev Coverage Engine** | `@vitest/coverage-v8` (`^3.2.4` — devDependency only) | Mandated in Section 10 to enforce >= 80% coverage thresholds | **FLAGGED FOR APPROVAL (`ASK FIRST`)** |
@@ -72,29 +78,35 @@ AIF SSD Course/
 │   ├── errors/
 │   │   └── app-error.js            # AppError, ValidationError, NotFoundError, ConflictError
 │   ├── validators/
-│   │   ├── book-validator.js       # Field rules, status/rating/https cover_url, slugify ID
-│   │   └── snapshot-validator.js   # JSON import parsing, size, whitelist & __proto__ guard
+│   │   ├── book-validator.js       # Book field rules, status/rating/https cover_url, slugify ID
+│   │   ├── author-validator.js     # Author name, openlibrary_key, https photo_url, slugify ID
+│   │   └── snapshot-validator.js   # JSON import parsing, size, books+authors whitelist & __proto__ guard
 │   ├── repositories/
 │   │   ├── storage-adapter.js      # Safe localStorage wrapper with try/catch memory fallback
-│   │   └── json-document-store.js  # NoSQL JSON document store per profile (DEMO / TEST)
+│   │   └── json-document-store.js  # Multi-collection NoSQL JSON store (books + authors) per profile
 │   ├── services/
-│   │   ├── book-service.js         # CRUD, duplicate detection, status state machine, ratings
-│   │   └── database-service.js     # Export, append-only Import (skip collisions), Reset/Seed
+│   │   ├── book-service.js         # CRUD, duplicate detection, author_id link, status/ratings
+│   │   ├── author-service.js       # Author CRUD, photo management, referential delete guard
+│   │   ├── openlibrary-service.js  # Read-only Open Library cover & author-photo lookup (DI fetchImpl)
+│   │   └── database-service.js     # Export, append-only Import (books + authors), Reset/Seed
 │   ├── controllers/
 │   │   ├── book-controller.js      # Translates /api/v1/books* calls to BookService
+│   │   ├── author-controller.js    # Translates /api/v1/authors* & /api/v1/lookup/* calls
 │   │   ├── database-controller.js  # Translates /api/v1/database/* calls to DatabaseService
 │   │   └── virtual-router.js       # Pattern router (/api/v1/*) + error envelope middleware
 │   ├── data/
 │   │   ├── app-meta.js             # APP_META (projectSlug, title, version, generatedAt, changelog)
-│   │   └── seed-books.js           # 120 curated English books (70 SF + 50 Argentine Lit)
+│   │   ├── seed-authors.js         # 12 curated authors sourced from Open Library (OLID + photo_url)
+│   │   └── seed-books.js           # 120 curated books sourced from Open Library (EN or original ES)
 │   └── ui/
-│       ├── ui-helpers.js           # escHtml, filtering, sorting, DOM sanitization helpers
-│       ├── ghost-cover.js          # Inline SVG Ghost Cover generator & broken-cover handler
-│       ├── styles.css              # Tactile v4.0 light/dark CSS variables, Grid/List, Popups
+│       ├── ui-helpers.js           # escHtml, filtering, sorting, 5-star yellow SVG renderer, sanitization
+│       ├── ghost-svg.js            # Dual inline Ghost SVGs (Book Ghost Cover + Author Ghost Avatar)
+│       ├── styles.css              # Tactile v4.0 light/dark CSS, #f5c518 stars, Grid/List, Popups
 │       ├── print.css               # @media print A4 layout, index, annex & break hygiene
-│       ├── template.html           # Semantic HTML shell (sticky header, controls, containers)
-│       ├── book-views.js           # Card View, List View, filter/search & stats renderer
-│       ├── app-controller.js       # Event delegation (data-*), CRUD modals, profile switcher
+│       ├── template.html           # Semantic HTML shell (sticky header, Books/Authors views, modals)
+│       ├── book-views.js           # Card/List Views, 5-star yellow inline rating, cover/avatar rendering
+│       ├── author-views.js         # Authors directory view, author photo cards & edit/add modal wiring
+│       ├── app-controller.js       # Event delegation (data-*), auto Open Library lookup, profile switcher
 │       ├── dual-popup.js           # Solarized Spotlight Popover + Draggable/Resizable Pop-up
 │       └── export-print.js         # Download clean HTML, Export/Import JSON, Print Annex builder
 ├── scripts/
@@ -107,12 +119,15 @@ AIF SSD Course/
     │   ├── book-validator.test.js
     │   ├── snapshot-validator.test.js
     │   ├── json-document-store.test.js
+    │   ├── author-store.test.js
     │   ├── book-service.test.js
+    │   ├── author-service.test.js
+    │   ├── openlibrary-service.test.js
     │   ├── database-service.test.js
-    │   ├── seed-books.test.js
+    │   ├── seed-catalog.test.js
     │   └── ui-helpers.test.js
     └── integration/
-        ├── virtual-api.test.js     # Full /api/v1/* contract tests
+        ├── virtual-api.test.js     # Full /api/v1/* contract tests (books, authors, lookup, db)
         └── html-build.test.js      # Automated v4.0 single-file integrity verification
 ```
 
@@ -131,8 +146,9 @@ AIF SSD Course/
 | Field | Type | Constraints / Rules |
 | :--- | :--- | :--- |
 | `id` | `string` | Immutable deterministic slug: `slugify(author) + "--" + slugify(title)` (appends `"-2"`, `"-3"` only on `force: true` duplicate override) |
-| `title` | `string` | Required, trimmed, `1..500` chars |
-| `author` | `string` | Required, trimmed, `1..200` chars |
+| `author_id` | `string` | Deterministic slug referencing `Author.id` (`slugify(author)`) |
+| `title` | `string` | Required, trimmed, `1..500` chars (English preferred; original Spanish if untranslated on Open Library) |
+| `author` | `string` | Required, trimmed, `1..200` chars (synced with `Author.name`) |
 | `status` | `enum` | `"unread"` \| `"reading"` \| `"completed"` (default `"unread"`) |
 | `rating` | `number \| null` | Integer `1..5` or `null`; non-null ONLY permitted when `status === "completed"` |
 | `cover_url` | `string \| null` | Valid `https://` URL (`<= 2048` chars) or `null`; rejects `http:`, `javascript:`, `data:`, `file:`, `vbscript:` |
@@ -140,21 +156,32 @@ AIF SSD Course/
 | `date_added` | `string` | System-generated ISO-8601 UTC timestamp |
 | `date_completed` | `string \| null` | ISO-8601 UTC timestamp set on transition to `"completed"`; cleared to `null` on confirmed `"completed" -> "unread"` |
 
+### Author Document Structure (`collections.authors`)
+
+| Field | Type | Constraints / Rules |
+| :--- | :--- | :--- |
+| `id` | `string` | Immutable deterministic slug: `slugify(name)` (e.g., `"isaac-asimov"`) |
+| `name` | `string` | Required, trimmed, `1..200` chars, unique case-insensitively |
+| `openlibrary_key` | `string \| null` | Optional Open Library Author OLID (e.g., `"OL34221A"`, `<= 40` chars) |
+| `photo_url` | `string \| null` | Valid `https://` URL (`<= 2048` chars) or `null`; same HTTPS-only security rules as `cover_url` |
+| `date_added` | `string` | System-generated ISO-8601 UTC timestamp |
+
 ### Simulated NoSQL JSON Store Schema (`localStorage`)
 
 - **Storage Keys:**
   - `globerbooks_db_DEMO` (default generic profile)
   - `globerbooks_db_TEST` (secondary generic profile)
-  - `globerbooks_prefs` (`{ theme: "light" | "dark", popoverEnabled: boolean, viewMode: "card" | "list", activeProfile: "DEMO" | "TEST" }`)
+  - `globerbooks_prefs` (`{ theme: "light" | "dark", popoverEnabled: boolean, viewMode: "card" | "list" | "authors", activeProfile: "DEMO" | "TEST" }`)
 - **Collection Envelope:**
   ```json
   {
-    "schemaVersion": "1.0",
+    "schemaVersion": "1.1",
     "profile": "DEMO",
     "updatedAt": "2026-12-30T00:00:00.000Z",
     "maxBooks": 250,
     "collections": {
-      "books": []
+      "books": [],
+      "authors": []
     }
   }
   ```
@@ -187,9 +214,15 @@ All routes execute via `await router.dispatch({ method, path, query, body })` re
 | `PUT` | `/api/v1/books/:id/status` | `200` `{ book, message }` | `400 INVALID_STATUS`, `INVALID_STATUS_TRANSITION`; `409 CONFIRMATION_REQUIRED`; `404 BOOK_NOT_FOUND` | Enforces `BR-001` state machine |
 | `PUT` | `/api/v1/books/:id/rating` | `200` `{ book, message }` | `400 INVALID_RATING`, `RATING_NOT_ALLOWED`; `404 BOOK_NOT_FOUND` | Enforces `BR-002` (integers 1–5 or `null`, only when `completed`) |
 | `DELETE` | `/api/v1/books/:id` | `200` `{ id, message }` | `404 BOOK_NOT_FOUND` | Removes book document from active profile |
-| `GET` | `/api/v1/database/export` | `200` Snapshot JSON | `500 INTERNAL_ERROR` | Returns full NoSQL JSON snapshot with `exportedAt` |
-| `POST` | `/api/v1/database/import` | `200` `{ importedCount, skippedCount, total, message }` | `400 INVALID_JSON_IMPORT`, `STORAGE_LIMIT_EXCEEDED` | Strict validation, prototype-pollution guard, append-only new books, skip colliding `id` or `(title+author)` |
-| `POST` | `/api/v1/database/reset` | `200` `{ profile, total, message }` | `400 VALIDATION_ERROR` | `mode: "clear"` wipes profile to 0 books; `mode: "seed"` restores 120-book catalog |
+| `GET` | `/api/v1/authors` | `200` `{ authors, total, profile }` | `500 INTERNAL_ERROR` | Sorted alphabetically by `name`; optional `search`; includes `bookCount` |
+| `POST` | `/api/v1/authors` | `201` `{ id, author, message }` | `400 VALIDATION_ERROR`, `INVALID_PHOTO_URL`; `409 DUPLICATE_AUTHOR` | Creates author in `collections.authors` with deterministic slug ID |
+| `PUT` | `/api/v1/authors/:id` | `200` `{ author, message }` | `400 VALIDATION_ERROR`, `INVALID_PHOTO_URL`; `404 AUTHOR_NOT_FOUND`; `409 DUPLICATE_AUTHOR` | Updates `name`, `openlibrary_key`, `photo_url`; syncs linked books' `author` label |
+| `DELETE` | `/api/v1/authors/:id` | `200` `{ id, message }` | `404 AUTHOR_NOT_FOUND`; `409 AUTHOR_HAS_BOOKS` | Removes unreferenced author document |
+| `GET` | `/api/v1/lookup/book-cover` | `200` `{ found, imageUrl, source }` | `400 VALIDATION_ERROR` | Read-only Open Library cover lookup by `title` (+ optional `author`) |
+| `GET` | `/api/v1/lookup/author-photo` | `200` `{ found, imageUrl, openlibraryKey, source }` | `400 VALIDATION_ERROR` | Read-only Open Library author photo lookup by `name` |
+| `GET` | `/api/v1/database/export` | `200` Snapshot JSON | `500 INTERNAL_ERROR` | Returns full NoSQL JSON snapshot (`books` + `authors`) with `exportedAt` |
+| `POST` | `/api/v1/database/import` | `200` `{ importedCount, skippedCount, importedAuthorsCount, total, message }` | `400 INVALID_JSON_IMPORT`, `STORAGE_LIMIT_EXCEEDED` | Strict validation, prototype-pollution guard, append-only new books & authors |
+| `POST` | `/api/v1/database/reset` | `200` `{ profile, total, authorsTotal, message }` | `400 VALIDATION_ERROR` | `mode: "clear"` wipes profile; `mode: "seed"` restores 120 books + 12 authors |
 
 ### Error Handling Approach
 - Every validation/domain failure throws a typed `AppError(message, code, status, details?)`.
@@ -209,8 +242,11 @@ All routes execute via `await router.dispatch({ method, path, query, body })` re
   - `json-document-store.test.js`: Mocked `StorageAdapter` CRUD, `localStorage` SecurityError fallback to in-memory, profile isolation (`DEMO` vs `TEST`).
   - `book-service.test.js`: Add/List/Edit/Delete, 250-book cap, duplicate 409 + `force: true` `-2` suffix, all status transitions (`completed -> reading` blocked, `completed -> unread` confirm gate, `completed -> completed` idempotent), rating enforcement.
   - `database-service.test.js`: Export snapshot format, append-only import skipping ID & `(title+author)` collisions, atomic no-mutation on invalid import, reset `clear` vs `seed`.
-  - `seed-books.test.js`: Verifies exact 120 count (10 books × 12 required authors, including Asimov Foundation/Robots & Poul Anderson *Guardians of Time*), unique IDs, all `https://` cover URLs, all valid per `book-validator`.
-  - `ui-helpers.test.js`: `escHtml` XSS neutralization, search/status/genre filtering, sort order, Ghost Cover SVG output, HTML export DOM sanitization rules.
+  - `author-store.test.js`: Author validation (`photo_url`, `openlibrary_key`, slug ID), multi-collection `JsonDocumentStore` (`books` + `authors`), and `snapshot-validator` `collections.authors` validation.
+  - `author-service.test.js`: Author CRUD, duplicate author `409`, linked-book delete guard `409 AUTHOR_HAS_BOOKS`, and name-sync cascade on edit.
+  - `openlibrary-service.test.js`: Mocked `fetchImpl` tests for book cover & author photo lookup, timeout/network fallback (`found: false`), and HTTPS URL sanitization.
+  - `seed-catalog.test.js`: Verifies exact 120 books + 12 authors sourced from Open Library (10 books × 12 required authors, English preferred with original Spanish permitted for untranslated works), unique IDs, valid `author_id` references, valid `https://` cover/photo URLs.
+  - `ui-helpers.test.js`: `escHtml` XSS neutralization, search/status/genre filtering, sort order, dual Ghost SVGs (Book Ghost Cover + Author Ghost Avatar), 5-star yellow SVG rating renderer (completed interactive vs. non-completed disabled), HTML export DOM sanitization rules.
 - **Integration Tests (`tests/integration/`):**
   - `virtual-api.test.js`: End-to-end `/api/v1/*` flows across Router -> Controllers -> Services -> JsonDocumentStore (including Integration Checkpoints 1 & 2 from PDF 7).
   - `html-build.test.js`: Runs the assembler and asserts all v4.0 Master Guide verification checks on `dist/globerbooks.html` (no literal `'<!DOCTYPE html>'` inside `<script>`, no inline `onclick=`/`onerror=`, zero external JS/CSS/font CDNs, valid `APP_META` & 120-book `APP_DATA`, print `@media print` & annex hooks present, Popover switch + Pop-up markup present).

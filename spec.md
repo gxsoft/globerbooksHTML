@@ -3,10 +3,10 @@
 ## 1. Overview
 
 - **Problem Statement:** Readers need a fast, portable, self-contained personal reading list tracker to organize books they want to read, are currently reading, and have completed—complete with cover art, ratings, filtering, and portable JSON backups—without requiring a backend server or cloud account.
-- **Target Users:** Individual readers managing personal reading libraries directly in their browser (starting from a curated 120-book Science Fiction and Argentine Literature catalog in English, up to an MVP cap of 250 books).
+- **Target Users:** Individual readers managing personal reading libraries directly in their browser (starting from a curated 120-book & 12-author Science Fiction and Argentine Literature catalog sourced from Open Library, up to an MVP cap of 250 books).
 - **Success Metrics:**
-  - User can add a new book in under 10 seconds.
-  - User can browse their full library (120 starter books, up to 250 MVP cap) immediately in both Card View and List View with book covers and graceful Ghost Cover fallbacks.
+  - User can add a new book or author in under 10 seconds with automatic Open Library cover/photo lookup and dedicated Ghost SVG fallbacks.
+  - User can browse their full library (120 starter books, 12 starter authors, up to 250 MVP cap) immediately in both Card View and List View with book covers, author photos, and inline 5-star yellow ratings.
   - Zero data loss across browser sessions (profile-scoped browser `localStorage` persistence for `DEMO` / `TEST` + explicit JSON Export/Import).
   - 100% of business rules enforced identically in automated tests and interactive browser usage.
 
@@ -27,7 +27,8 @@
 - Valid statuses: `"unread"`, `"reading"`, `"completed"`.
 - `cover_url` is optional (nullable); if provided, must be a valid `https://` URL (max 2048 chars).
 - `genre` is optional (nullable, trimmed, max 100 chars).
-- System assigns a deterministic slug `id` generated from `author + title` (e.g., `isaac-asimov--foundation`; appending `-2`, `-3`, etc. if added via `force: true` duplicate override) and an ISO-8601 `date_added` timestamp.
+- System assigns a deterministic slug `id` generated from `author + title` (e.g., `isaac-asimov--foundation`; appending `-2`, `-3`, etc. if added via `force: true` duplicate override), links `author_id` (auto-creating the author in the `authors` collection if not yet present), and sets an ISO-8601 `date_added` timestamp.
+- When entering a book title/author manually in the UI, the app automatically queries Open Library (`https://openlibrary.org/search.json`) to find and preview the book cover (`cover_url`); if no cover is found or loading fails, it displays the dedicated **Book Ghost Cover SVG**.
 - If initial status is `"completed"`, system automatically sets `date_completed` to the creation timestamp.
 - If the library already contains `250` books (`MAX_BOOKS`), adding a new book is rejected with status `400` (`STORAGE_LIMIT_EXCEEDED`).
 
@@ -39,8 +40,8 @@
 
 **Acceptance Criteria:**
 - Displays all books (up to 250 MVP cap) sorted by `date_added` descending (newest first) by default.
-- Supports toggling between **Card View** and **List View**, displaying each book's cover image from `cover_url`, title, author, genre, status, and rating (if completed).
-- When `cover_url` is missing or fails to load (404/timeout/network error), renders a stylized **Ghost Cover** inline SVG maintaining exact card/row dimensions, and provides a **Refresh Cover** action (retry reload with cache-busting parameter or replace `cover_url` with an alternate cover source).
+- Supports toggling between **Card View** and **List View**, displaying each book's cover image from `cover_url`, title, author name with author photo avatar (from the `authors` collection, or **Author Ghost Avatar SVG** if unavailable), genre, status, and **5-star yellow inline rating** (`#f5c518` SVG stars).
+- When `cover_url` is missing or fails to load (404/timeout/network error), renders a stylized **Book Ghost Cover SVG** maintaining exact card/row dimensions, and provides a **Refresh Cover** action (retry reload with cache-busting parameter, re-lookup on Open Library, or replace `cover_url` with an alternate cover source).
 - Supports filtering by status (`all`, `unread`, `reading`, `completed`), filtering by genre/author, and instant text search across title and author.
 - Displays a live visible-results counter, a "Clear Filters" button, and a clear empty-state message when no books match or the library is empty.
 
@@ -57,6 +58,9 @@
 - Completed books **cannot** transition back to `"reading"` (re-reading / second-read tracking is disallowed; rejected with `400` `INVALID_STATUS_TRANSITION`).
 - Transitioning a `"completed"` book back to `"unread"` requires explicit confirmation (`confirm: true` in API / confirmation dialog in UI); without confirmation, returns `409` `CONFIRMATION_REQUIRED`; when confirmed, resets `status` to `"unread"` and clears `rating` (`null`) and `date_completed` (`null`).
 - Rating is only allowed for books with status `"completed"`.
+- Rating is captured directly inline via **5 yellow SVG stars** (`#f5c518`, rounded `stroke-linejoin="round"`, modeled after `docs/catalogo_de_libros_rating_5_estrellas_amarillas.html`):
+  - On `"completed"` books: stars are interactive inline (`role="radiogroup"` / `role="radio"`) with progressive hover illumination (`1..N`, `scale(1.12)`), live `"Rate N/5"` hover hint, 1-click rating `1..5`, and a compact rating pill (`Your rating: N★`) with an `×` button to clear the rating (`null`).
+  - On `"unread"` or `"reading"` books: stars render in an attenuated/disabled state with tooltip `"Mark as completed to rate"`, strictly preserving `BR-002`.
 - Rating must be an integer between `1` and `5` inclusive (or `null` to clear a rating).
 - Rating is optional (defaults to `null`).
 - Users can edit a completed book's rating after initial assignment.
@@ -72,14 +76,15 @@
 - `POST /api/v1/books` returns `409` (`DUPLICATE_BOOK`) with the existing book details unless `force: true` is explicitly passed.
 - UI displays a clear confirmation dialog showing the existing match, allowing the user to cancel or confirm ("Add anyway").
 
-### US-E1: Curated 120-Book English Starter Catalog & Cover URLs
+### US-E1: Curated 120-Book & 12-Author Starter Catalog Sourced from Open Library
 
 **As a** reader
-**I want** GloberBooks to come preloaded with a curated 120-book catalog in English (70 Science Fiction + 50 Argentine Literature) with `https://` cover URLs
-**So that** I can immediately explore a rich library and track my reading across classic authors
+**I want** GloberBooks to come preloaded with a curated 120-book and 12-author catalog sourced from `https://openlibrary.org/` (70 Science Fiction + 50 Argentine Literature) with real cover URLs and author photos
+**So that** I can immediately explore a rich library with authentic Open Library artwork
 
 **Acceptance Criteria:**
-- Starter catalog embedded in `APP_DATA` contains **120 exact books**, all titles and metadata in **English**:
+- Starter catalog embedded in `APP_DATA` contains **120 exact books** and **12 exact authors** sourced from Open Library (`https://openlibrary.org/`):
+  - **Language Criterion:** Book titles prefer **English**; if a book (typically Argentine Literature) has **no English edition/title on Open Library**, its **original Spanish title** is used.
   - **Science Fiction (70 books — 10 per author):**
     1. Isaac Asimov (10, including *Foundation* and *Robots* series titles)
     2. Robert A. Heinlein (10)
@@ -94,8 +99,23 @@
     10. Juan Jose Saer (10)
     11. Carlos Gamerro (10)
     12. Abelardo Castillo (10)
-- Every starter book entry has a deterministic unique `id`, `title`, `author`, `genre`, `status` (`"unread"`), `rating` (`null`), `https://` `cover_url`, and valid `date_added`.
+- Every starter book entry has a deterministic unique `id`, `author_id`, `title`, `author`, `genre`, `status` (`"unread"`), `rating` (`null`), `https://` `cover_url` from Open Library (or `null` triggering Book Ghost Cover SVG if none exists on Open Library), and valid `date_added`.
+- Every starter author entry in `APP_DATA.authors` has a deterministic unique `id`, `name`, `openlibrary_key`, `https://` `photo_url` from Open Library (falling back to Author Ghost Avatar SVG if unavailable), and `date_added`.
 - Starter catalog loads automatically on first visit for an uninitialized profile and can be reloaded via the profile reset control.
+
+### US-E4: Separate Authors Table, Author Photos & Automatic Open Library Image Lookup
+
+**As a** reader
+**I want** authors managed in their own separate collection with photos, and automatic Open Library image lookup whenever I manually add a book or an author
+**So that** both books and authors display real artwork with clean, entity-specific Ghost SVG fallbacks when no image exists
+
+**Acceptance Criteria:**
+- Authors are stored in a dedicated `collections.authors` collection in `JsonDocumentStore`, separate from `collections.books`.
+- Users can browse, add, edit (name / `photo_url` / Open Library refresh), and delete unreferenced authors from an **Authors** view/directory.
+- When manually entering a **Book title** (with optional author) in the Add/Edit Book form, the UI automatically queries Open Library to find and preview its cover (`cover_url`); if no cover exists, the **Book Ghost Cover SVG** is shown.
+- When manually entering an **Author name** in the Add/Edit Author form (or entering a new author while adding a book), the UI automatically queries Open Library to find and preview the author's portrait (`photo_url`); if no photo exists, the **Author Ghost Avatar SVG** is shown.
+- Adding a book whose author does not yet exist in `collections.authors` automatically creates the author document (using the looked-up `photo_url` or `null`) and links `book.author_id` to `author.id`.
+- Deleting an author that still has linked books is rejected with `409` (`AUTHOR_HAS_BOOKS`).
 
 ### US-E2: NoSQL JSON Document Store, Generic Local Profiles (`DEMO` / `TEST`) & Session Export/Import
 
@@ -107,8 +127,8 @@
 - Supports two passwordless generic local profiles: **`DEMO`** (default) and **`TEST`**, persisted under isolated `localStorage` keys (`globerbooks_db_DEMO` and `globerbooks_db_TEST`, wrapped in `try/catch` with transparent in-memory fallback).
 - Provides explicit **Clear / Reset Profile Data** control so a user on a shared machine can wipe local browser cache cleanly (with confirmation).
 - Repository interface (`JsonDocumentStore`) abstracts persistence cleanly to support future migration to an external database beyond the 250-book MVP cap.
-- **Export JSON** downloads a formatted `.json` snapshot (`{ schemaVersion, profile, exportedAt, collections: { books: [...] } }`) with clipboard/modal fallback if Blob downloads are blocked.
-- **Import JSON** merges **new books only** (append-only): existing books in the active profile are preserved; incoming records with a colliding `id` or duplicate normalized `(title + author)` are skipped (never overwritten or duplicated); total library size never exceeds `250` books (`MAX_BOOKS`). Invalid JSON or schema rejects the entire import with `400` (`INVALID_JSON_IMPORT`) and leaves existing data untouched.
+- **Export JSON** downloads a formatted `.json` snapshot (`{ schemaVersion, profile, exportedAt, collections: { books: [...], authors: [...] } }`) with clipboard/modal fallback if Blob downloads are blocked.
+- **Import JSON** merges **new books and new authors only** (append-only): existing books and authors in the active profile are preserved; incoming book records with a colliding `id` or duplicate normalized `(title + author)` and incoming author records with a colliding `id` or normalized `name` are skipped (never overwritten or duplicated); total library size never exceeds `250` books (`MAX_BOOKS`). Snapshots omitting `collections.authors` remain backward-compatible (authors are auto-derived from imported books). Invalid JSON or schema rejects the entire import with `400` (`INVALID_JSON_IMPORT`) and leaves existing data untouched.
 
 ### US-E3: Self-Contained Interactive UI (v4.0 Popover/Pop-up, HTML Export & Interactive Print PDF)
 
@@ -168,20 +188,34 @@
 **Then** that record is skipped (never imported, never overwrites existing data)
 **And** only strictly new books are appended up to the 250-book MVP cap.
 
-### BR-004: Cover URL, MVP Capacity & JSON Import Integrity
-**Given** a user provides a non-empty `cover_url`
+### BR-004: Image URL (`cover_url` / `photo_url`), MVP Capacity & JSON Import Integrity
+**Given** a user provides a non-empty `cover_url` (book) or `photo_url` (author)
 **When** the system validates the URL
 **Then** only valid `https://` URLs up to 2048 characters are accepted
-**And** non-HTTPS or dangerous schemes (`http:`, `javascript:`, `data:`, `file:`, `vbscript:`) or malformed URLs are rejected with status `400` and error code `INVALID_COVER_URL`.
+**And** non-HTTPS or dangerous schemes (`http:`, `javascript:`, `data:`, `file:`, `vbscript:`) or malformed URLs are rejected with status `400` and error code `INVALID_COVER_URL` (for books) or `INVALID_PHOTO_URL` (for authors).
 
 **Given** the active profile library contains `250` books (`MAX_BOOKS`)
 **When** a user attempts to add or import additional new books exceeding `250` total
 **Then** the operation is rejected with status `400` and error code `STORAGE_LIMIT_EXCEEDED`.
 
 **Given** a user imports a JSON database snapshot
-**When** the JSON is malformed, exceeds 10 MB, lacks `collections.books` array, contains prototype-pollution keys, or contains any structurally invalid book document
+**When** the JSON is malformed, exceeds 10 MB, lacks `collections.books` array, contains prototype-pollution keys, or contains any structurally invalid book or author document
 **Then** the system rejects the entire import with status `400` and error code `INVALID_JSON_IMPORT`
 **And** leaves the existing NoSQL JSON store completely unmodified.
+
+### BR-005: Author Uniqueness, Referential Integrity & Open Library Lookup Fallback
+**Given** an author with normalized (trimmed, case-insensitive) name `"Isaac Asimov"` already exists in `collections.authors`
+**When** a user adds another author with the same normalized name via `POST /api/v1/authors`
+**Then** the system rejects the request with status `409` and error code `DUPLICATE_AUTHOR`.
+
+**Given** an author still has one or more books linked via `author_id`
+**When** a user attempts to delete that author via `DELETE /api/v1/authors/:id`
+**Then** the system rejects the deletion with status `409` and error code `AUTHOR_HAS_BOOKS`.
+
+**Given** a user triggers an automatic Open Library image lookup for a book title or author name
+**When** Open Library returns no matching cover/photo, times out, or is unreachable
+**Then** the lookup resolves cleanly with `{ found: false, imageUrl: null }` (never crashing or blocking manual saving)
+**And** the UI renders the dedicated **Book Ghost Cover SVG** or **Author Ghost Avatar SVG**.
 
 ---
 
@@ -190,25 +224,35 @@
 ### Book Document Entity
 
 - `id`: `string` (deterministic immutable slug derived from normalized `author + "--" + title`, e.g., `"isaac-asimov--foundation"`; suffixed `"-2"`, `"-3"`, etc. only when intentionally created via `force: true` override)
-- `title`: `string` (required, trimmed, 1–500 chars)
-- `author`: `string` (required, trimmed, 1–200 chars)
+- `author_id`: `string` (deterministic slug referencing `Author.id`, e.g., `"isaac-asimov"`)
+- `title`: `string` (required, trimmed, 1–500 chars; English preferred, original Spanish title permitted when no English edition exists on Open Library)
+- `author`: `string` (required, trimmed, 1–200 chars; display name synced with linked Author)
 - `status`: `enum` (`"unread"` | `"reading"` | `"completed"`, default `"unread"`)
 - `rating`: `integer | null` (`1`–`5`, nullable, only allowed when `status === "completed"`)
 - `cover_url`: `string | null` (valid `https://` URL, max 2048 chars, nullable)
 - `genre`: `string | null` (trimmed, max 100 chars, nullable)
 - `date_added`: `string` (ISO-8601 UTC timestamp, system-generated)
-- `date_completed`: `string | null` (ISO-8601 UTC timestamp, nullable; set when status becomes `"completed"`, cleared to `null` when status moves to `"reading"` or `"unread"`)
+- `date_completed`: `string | null` (ISO-8601 UTC timestamp, nullable; set when status becomes `"completed"`, cleared to `null` when status moves to `"unread"`)
+
+### Author Document Entity (`collections.authors`)
+
+- `id`: `string` (deterministic immutable slug derived from normalized `name`, e.g., `"isaac-asimov"`)
+- `name`: `string` (required, trimmed, 1–200 chars, unique case-insensitively)
+- `openlibrary_key`: `string | null` (optional Open Library Author OLID, e.g., `"OL34221A"`, max 40 chars)
+- `photo_url`: `string | null` (valid `https://` URL, max 2048 chars, nullable; e.g., `https://covers.openlibrary.org/a/olid/OL34221A-M.jpg?default=false`)
+- `date_added`: `string` (ISO-8601 UTC timestamp, system-generated)
 
 ### NoSQL JSON Store Snapshot
 
 ```json
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "profile": "DEMO",
   "updatedAt": "2026-12-30T00:00:00.000Z",
   "maxBooks": 250,
   "collections": {
-    "books": []
+    "books": [],
+    "authors": []
   }
 }
 ```
@@ -309,9 +353,66 @@ All routes execute in-browser via `VirtualRouter` returning `{ status: number, b
 **Error Responses:**
 - `404` (`BOOK_NOT_FOUND`): book ID does not exist.
 
+### `GET /api/v1/authors`
+**Purpose:** Retrieve all authors in the active profile sorted alphabetically by `name`, with optional `search` filter and `bookCount` per author.
+**Success Response (`200`):**
+```json
+{
+  "authors": [
+    {
+      "id": "isaac-asimov",
+      "name": "Isaac Asimov",
+      "openlibrary_key": "OL34221A",
+      "photo_url": "https://covers.openlibrary.org/a/olid/OL34221A-M.jpg?default=false",
+      "date_added": "2026-12-30T00:00:00.000Z",
+      "bookCount": 10
+    }
+  ],
+  "total": 1,
+  "profile": "DEMO"
+}
+```
+
+### `POST /api/v1/authors`
+**Purpose:** Create a new author in `collections.authors`.
+**Request Body:** `{ "name": "Octavia E. Butler", "openlibrary_key": "OL25236A", "photo_url": "https://..." }`
+**Success Response (`201`):** `{ "id": "octavia-e-butler", "author": { "...": "..." }, "message": "Author added successfully" }`
+**Error Responses:**
+- `400` (`VALIDATION_ERROR` / `INVALID_PHOTO_URL`): invalid name or non-HTTPS `photo_url`.
+- `409` (`DUPLICATE_AUTHOR`): normalized author name already exists.
+
+### `PUT /api/v1/authors/:id`
+**Purpose:** Update an author's editable metadata (`name`, `openlibrary_key`, `photo_url`) and sync `book.author` display names for linked books if `name` changes.
+**Success Response (`200`):** `{ "author": { "...": "..." }, "message": "Author updated successfully" }`
+**Error Responses:**
+- `400` (`VALIDATION_ERROR` / `INVALID_PHOTO_URL`)
+- `404` (`AUTHOR_NOT_FOUND`)
+- `409` (`DUPLICATE_AUTHOR`)
+
+### `DELETE /api/v1/authors/:id`
+**Purpose:** Delete an author from `collections.authors` only when no books reference it.
+**Success Response (`200`):** `{ "id": "octavia-e-butler", "message": "Author deleted successfully" }`
+**Error Responses:**
+- `404` (`AUTHOR_NOT_FOUND`)
+- `409` (`AUTHOR_HAS_BOOKS`): author is referenced by one or more books.
+
+### `GET /api/v1/lookup/book-cover`
+**Purpose:** Query Open Library (`https://openlibrary.org/search.json`) for a book cover URL by `title` (required) and optional `author`.
+**Query Parameters:** `title` (required), `author` (optional).
+**Success Response (`200`):** `{ "found": true, "imageUrl": "https://covers.openlibrary.org/b/id/12345-M.jpg?default=false", "source": "openlibrary" }` (or `{ "found": false, "imageUrl": null, "source": "openlibrary" }` if unavailable/offline).
+**Error Responses:**
+- `400` (`VALIDATION_ERROR`): missing `title`.
+
+### `GET /api/v1/lookup/author-photo`
+**Purpose:** Query Open Library (`https://openlibrary.org/search/authors.json`) for an author photo URL and OLID by `name` (required).
+**Query Parameters:** `name` (required).
+**Success Response (`200`):** `{ "found": true, "imageUrl": "https://covers.openlibrary.org/a/olid/OL34221A-M.jpg?default=false", "openlibraryKey": "OL34221A", "source": "openlibrary" }` (or `{ "found": false, "imageUrl": null, "openlibraryKey": null, "source": "openlibrary" }`).
+**Error Responses:**
+- `400` (`VALIDATION_ERROR`): missing `name`.
+
 ### `GET /api/v1/database/export`
-**Purpose:** Export the complete NoSQL JSON database snapshot for the active profile.
-**Success Response (`200`):** Full snapshot JSON (`{ schemaVersion, profile, exportedAt, maxBooks, collections: { books } }`).
+**Purpose:** Export the complete NoSQL JSON database snapshot (`books` + `authors`) for the active profile.
+**Success Response (`200`):** Full snapshot JSON (`{ schemaVersion, profile, exportedAt, maxBooks, collections: { books, authors } }`).
 
 ### `POST /api/v1/database/import`
 **Purpose:** Append-only import of validated new books (skips colliding `id`s and duplicate `(title + author)` entries; enforces 250-book MVP cap).
@@ -341,8 +442,8 @@ All routes execute in-browser via `VirtualRouter` returning `{ status: number, b
 - Password-based authentication, user registration, or multi-tenant cloud accounts (only passwordless generic local profiles `DEMO` / `TEST` are supported).
 - Runtime backend server (Express, external cloud database, or SQLite/WASM; external DB migration is planned post-MVP).
 - Library scale above 250 books (hard MVP cap).
-- Binary image file uploads for book covers (covers use `https://` `cover_url` links + Ghost Cover fallback + Refresh/Replace URL).
-- Live third-party book metadata search APIs (Goodreads / Amazon / Google Books API integrations).
+- Binary image file uploads for book covers or author photos (images use validated `https://` URLs + Open Library auto-lookup + dedicated Book/Author Ghost SVG fallbacks).
+- Commercial third-party book metadata search APIs requiring API keys (Goodreads / Amazon / Google Books; only read-only public Open Library lookups are in scope).
 - Social features (sharing reading lists, public reviews).
 - Native mobile application (web browser only).
 - Author biography field/endpoint (`author_bio` is explicitly excluded from Phases 1–4 and reserved for Phase 5 Drift Management).
@@ -393,5 +494,25 @@ All routes execute in-browser via `VirtualRouter` returning `{ status: number, b
 
 ### DEC-009: Generic Local Profiles (`DEMO` & `TEST`) and HTTPS-Only Covers (Clarify Loop Q5)
 - **Date:** 2026-12-30
-- **Decision:** Provide two passwordless generic local profiles (`DEMO` and `TEST`) with isolated `localStorage` namespaces and a local Reset/Clear Data control; enforce `https://`-only `cover_url` links (`referrerpolicy="no-referrer"`).
-- **Rationale:** Keeps authentication out of scope (zero passwords stored) while cleanly separating demo and test sessions and preventing mixed-content HTTP cover URLs.
+- **Decision:** Provide two passwordless generic local profiles (`DEMO` and `TEST`) with isolated `localStorage` namespaces and a local Reset/Clear Data control; enforce `https://`-only `cover_url` and `photo_url` links (`referrerpolicy="no-referrer"`).
+- **Rationale:** Keeps authentication out of scope (zero passwords stored) while cleanly separating demo and test sessions and preventing mixed-content HTTP image URLs.
+
+### DEC-010: Open Library Starter Dataset & Spanish Title Fallback (Amendment v1.1)
+- **Date:** 2026-12-30
+- **Decision:** Source the 120-book & 12-author starter catalog from Open Library (`https://openlibrary.org/`); prefer English titles and use the original Spanish title whenever an Argentine Literature work has no English edition on Open Library.
+- **Rationale:** Guarantees authentic Open Library covers/metadata while avoiding invented English translations for untranslated Argentine works.
+
+### DEC-011: Separate `authors` Collection & Author Photos (Amendment v1.1)
+- **Date:** 2026-12-30
+- **Decision:** Store authors in a separate `collections.authors` NoSQL collection with `id`, `name`, `openlibrary_key`, `photo_url`, and `date_added`, linked from `books` via `author_id`, and expose `/api/v1/authors` routes. Reserve `author_bio` for Phase 5 Drift Management.
+- **Rationale:** Decouples author photo management from individual book rows, prevents duplicated author photo URLs across 10+ books by the same author, and keeps Phase 5 Drift intact.
+
+### DEC-012: Automatic Open Library Image Lookup & Dual Ghost SVGs (Amendment v1.1)
+- **Date:** 2026-12-30
+- **Decision:** When manually entering a Book title or Author name, automatically query Open Library public search APIs to fetch and preview the book cover or author photo, falling back to two distinct inline Ghost SVGs (Book Ghost Cover SVG and Author Ghost Avatar SVG) when unavailable or offline.
+- **Rationale:** Delivers a seamless visual onboarding experience while preserving 100% graceful offline/fallback resilience and testable DI (`fetchImpl`).
+
+### DEC-013: Inline 5-Star Yellow Rating Component (Amendment v1.1)
+- **Date:** 2026-12-30
+- **Decision:** Render 5 inline rounded yellow SVG stars (`#f5c518`) directly on each book card/row per `docs/catalogo_de_libros_rating_5_estrellas_amarillas.html` (progressive hover `Rate N/5`, `scale(1.12)`, 1-click rating, `×` clear pill). Keep stars interactive only when `status === "completed"`, and attenuated/disabled with tooltip `"Mark as completed to rate"` for `"unread"` / `"reading"` books.
+- **Rationale:** Provides direct, tactile 1-click rating UX while upholding `BR-002` rating integrity without friction.

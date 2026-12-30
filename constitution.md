@@ -5,8 +5,8 @@
 - **Project Name:** GloberBooks — Personal Reading List Tracker
 - **Methodology:** Strict Spec-Driven Development (SDD) with Human-in-the-Loop (HITL) governance.
 - **Authoritative Hierarchy:** `constitution.md` (immutable laws) -> `spec.md` (product intent & contracts) -> `plan.md` (technical blueprint) -> `tasks.md` (atomic work units) -> source code, tests & built HTML artifact (derivative artifacts).
-- **Reference Standards:** Governed by the course SDD workflow (`docs/7 Practical Exercise Spec Driven Development Workflow.pdf`) and the self-contained interactive HTML frontend standard (`docs/prompt_maestro_para_apps_html_interactivas_autocontenidas_v4_0.md`).
-- **Language Mandate:** All project artifacts (`constitution.md`, `spec.md`, `plan.md`, `tasks.md`, `progress.md`, `drift-exercise.md`), source code, comments, tests, UI text, error messages, and the 120-book starter catalog MUST be written strictly in **English**.
+- **Reference Standards:** Governed by the course SDD workflow (`docs/7 Practical Exercise Spec Driven Development Workflow.pdf`), the self-contained interactive HTML frontend standard (`docs/prompt_maestro_para_apps_html_interactivas_autocontenidas_v4_0.md`), and the 5-star inline yellow rating reference (`docs/catalogo_de_libros_rating_5_estrellas_amarillas.html`).
+- **Language Mandate:** All project artifacts (`constitution.md`, `spec.md`, `plan.md`, `tasks.md`, `progress.md`, `drift-exercise.md`), source code, comments, tests, UI text, and error messages MUST be written strictly in **English**. Starter catalog book titles sourced from Open Library MUST prefer English titles; if a work has no English edition/title on Open Library, its original Spanish title MUST be used.
 - **Human Role:** The human developer acts as **Architect, Validator, and Final Oracle**. No phase advances and no task is committed without explicit human approval.
 
 ---
@@ -16,15 +16,16 @@
 - **Runtime Architecture (100% Browser-Only — Zero Server):**
   - The deliverable application is a **single, 100% self-contained HTML file** (`dist/globerbooks.html`) built with **Plain HTML5 + CSS3 + Vanilla JavaScript**.
   - **Zero runtime server:** No Express, no Node.js runtime server, no SQLite/WASM binaries, and zero external JS/CSS/font CDNs. The user opens `dist/globerbooks.html` directly in any modern browser.
-  - **Internet Connectivity:** Used exclusively to display remote book cover images from validated `cover_url` links (`https://` only), with graceful local inline SVG fallbacks if a cover URL is missing or unreachable.
+  - **Internet Connectivity:** Used for displaying validated remote `https://` book cover images (`cover_url`) and author photos (`photo_url`), plus read-only Open Library public API lookups (`https://openlibrary.org/search.json`, `https://openlibrary.org/search/authors.json`, and `https://covers.openlibrary.org/...`) when manually entering a Book title or Author name. Every remote image or lookup MUST gracefully fall back to a dedicated local inline Ghost SVG (Book Ghost Cover SVG or Author Ghost Avatar SVG) if missing, offline, or unreachable.
 - **Simulated NoSQL JSON Document Store (`JsonDocumentStore`):**
-  - Lightweight in-browser document store modeling a JSON NoSQL database (`{ schemaVersion, updatedAt, collections: { books: [...] } }`) with document operations (`findAll`, `findById`, `findOne`, `insertOne`, `updateOne`, `deleteOne`, `exportSnapshot`, `importSnapshot`).
+  - Lightweight in-browser document store modeling a JSON NoSQL database with two separate collections (`{ schemaVersion, updatedAt, collections: { books: [...], authors: [...] } }`) supporting document operations (`findAll`, `findById`, `findOne`, `insertOne`, `updateOne`, `deleteOne`, `exportSnapshot`, `replaceAll`) across both collections.
   - **Browser Session Persistence:** Stored in `localStorage` wrapped in `try/catch` with transparent in-memory fallback (per v4.0 self-contained HTML guide).
-  - **Starter Catalog Seed:** Embedded inside `APP_DATA` (`120` curated English books across `12` authors: `70` Science Fiction + `50` Argentine Literature), preloaded on first launch and reloadable/importable as JSON.
-  - **Session Portability:** Explicit **Export JSON** and **Import JSON** controls allow full database backup and restoration between sessions.
-- **Frontend Standard (Master Guide v4.0):**
+  - **Starter Catalog Seed (Open Library Sourced):** Embedded inside `APP_DATA` containing `120` curated books across `12` authors (`70` Science Fiction + `50` Argentine Literature, preferring English titles and falling back to original Spanish titles when no English edition exists on Open Library) plus `12` Author documents with Open Library keys and `photo_url` links, preloaded on first launch and reloadable/importable as JSON.
+  - **Session Portability:** Explicit **Export JSON** and **Import JSON** controls allow full database backup and restoration (both `books` and `authors`) between sessions.
+- **Frontend Standard (Master Guide v4.0 + 5-Star Yellow Inline Rating):**
   - Single Source of Truth via `APP_META` and `APP_DATA` with zero data duplication.
-  - Both **Card View** and **List View** displaying each book's cover image from `cover_url` (with graceful local SVG fallback).
+  - Both **Card View** and **List View** for books (displaying cover image from `cover_url`, author avatar from `authors.photo_url`, and interactive **5-star yellow inline SVG rating** `#f5c518` with progressive hover `Rate N/5` and `×` clear pill on completed books, disabled with tooltip on non-completed books per `BR-002`), plus a dedicated **Authors** management view displaying each author's photo with Ghost Avatar fallback.
+  - Automatic Open Library image lookup when manually entering a Book title or Author name, with live preview and dedicated Ghost SVG fallback (Book Ghost Cover SVG / Author Ghost Avatar SVG).
   - Sticky compact header with version badge + tooltip (`DD/MM/YYYY HH:mm`), **Download HTML** (with mandatory DOM sanitization), **Export JSON**, **Import JSON**, **Print / Export PDF**, **Light/Dark theme toggle**, and **Popover `ON / OFF` pill toggle switch**.
   - Simultaneous **Dual Pop-up System**: dynamic solarized **Popover** with Spotlight effect (hover/focus) + floating draggable & resizable non-blocking **Pop-up** (click).
   - Interactive `@media print` A4 PDF layout with cover header, interactive index, full annex, and internal `#id` links with back-links.
@@ -46,12 +47,12 @@ AIF SSD Course/
 ├── docs/                  # Read-only course & HTML v4.0 reference docs (never modify)
 ├── src/
 │   ├── errors/            # Typed domain & virtual HTTP error classes
-│   ├── validators/        # Book, rating, cover_url & JSON snapshot validators
-│   ├── repositories/      # JsonDocumentStore (NoSQL JSON repo) & storage adapters
-│   ├── services/          # BookService (domain business rules)
-│   ├── controllers/       # BookController & VirtualRouter (/api/v1/*)
-│   ├── data/              # APP_META & 120-book English starter seed (seed-books.js)
-│   └── ui/                # Self-contained CSS, HTML template & Vanilla JS UI modules
+│   ├── validators/        # Book, author, rating, URL & JSON snapshot validators
+│   ├── repositories/      # JsonDocumentStore (books + authors) & storage adapters
+│   ├── services/          # BookService, AuthorService, DatabaseService & OpenLibraryLookupService
+│   ├── controllers/       # BookController, AuthorController, DatabaseController & VirtualRouter (/api/v1/*)
+│   ├── data/              # APP_META, 12-author seed & 120-book Open Library seed
+│   └── ui/                # Self-contained CSS, HTML template, 5-star & dual Ghost SVG UI modules
 ├── scripts/
 │   └── build-html.js      # Zero-dependency deterministic single-file HTML assembler
 ├── dist/
@@ -76,7 +77,7 @@ AIF SSD Course/
 ## 5. Architecture Principles
 
 - **Layered In-Browser Architecture:** Strict unidirectional flow `UI View -> Virtual REST Router / Controllers (/api/v1/*) -> Services -> Repositories (JsonDocumentStore)`. UI MUST invoke business operations through the Virtual Router/Controller layer; Controllers MUST NOT manipulate storage directly; Repositories MUST NOT enforce domain business rules.
-- **Dependency Injection:** Inject storage adapters into `JsonDocumentStore`, repositories into `BookService`, and services into `BookController` / `VirtualRouter` via constructors/factories for deterministic unit testing.
+- **Dependency Injection:** Inject storage adapters into `JsonDocumentStore`, repositories into `BookService` / `AuthorService` / `DatabaseService`, `fetchImpl` into `OpenLibraryLookupService`, and services into controllers / `VirtualRouter` via constructors/factories for deterministic offline unit testing.
 - **Single Responsibility Principle (SRP):** Every module, class, and function has one clear responsibility.
 - **Single Source of Truth (v4.0):** `APP_META` and `APP_DATA` (plus the active `JsonDocumentStore` snapshot) are the sole data sources for Card View, List View, search/filters, Popover, Pop-up, Export JSON, Download HTML, and Print Annex — zero duplicated content between HTML and JS.
 
@@ -93,7 +94,7 @@ AIF SSD Course/
 - Use `async/await` (never legacy error-first callbacks) for all asynchronous operations.
 - Validate all user inputs at both virtual API and UI boundaries, including `cover_url` URLs and JSON imports.
 - Keep `dist/globerbooks.html` strictly compliant with `docs/prompt_maestro_para_apps_html_interactivas_autocontenidas_v4_0.md` (sanitized HTML export, no literal `'<!DOCTYPE html>'` in `<script>`, event delegation via `data-*`, safe `try/catch` storage, `escHtml` escaping, dual Popover + draggable/resizable Pop-up, `@media print` interactive PDF).
-- Write all documentation, code, comments, tests, UI copy, and book data strictly in English.
+- Write all documentation, code, comments, tests, and UI copy strictly in English (starter catalog titles sourced from Open Library prefer English and allow original Spanish titles only when no English edition exists).
 - Run `npm test` and confirm 100% green output before marking a task ready for human audit.
 
 ### ASK FIRST (Human Approval Gates)
@@ -113,7 +114,7 @@ AIF SSD Course/
 - Never store passwords in plain text (authentication is out of scope; zero credentials stored).
 - Never add features, routes, or fields not explicitly specified in `spec.md`.
 - Never edit `node_modules/` or the read-only reference files in `docs/`.
-- Never add external JS/CSS/font CDN links to `dist/globerbooks.html` (remote URLs are permitted exclusively for book `cover_url` images).
+- Never add external JS/CSS/font CDN links to `dist/globerbooks.html` (remote HTTPS requests are permitted exclusively for book `cover_url` images, author `photo_url` images, and read-only Open Library public lookup APIs).
 - Never use inline `onclick="..."` or `onerror="..."` handlers in dynamically generated HTML, and never put literal `'<!DOCTYPE html>'` inside a `<script>` block.
 
 ---
@@ -151,9 +152,9 @@ For `400` validation errors involving multiple fields, an optional `details` arr
 
 - `200` — Success with data (or successful update/import).
 - `201` — Resource created.
-- `400` — Validation errors (return field-specific messages and domain error codes such as `INVALID_STATUS`, `INVALID_STATUS_TRANSITION`, `INVALID_RATING`, `RATING_NOT_ALLOWED`, `INVALID_COVER_URL`, `STORAGE_LIMIT_EXCEEDED`, `VALIDATION_ERROR`, `INVALID_JSON_IMPORT`).
-- `404` — Resource not found (`BOOK_NOT_FOUND`, `ROUTE_NOT_FOUND`).
-- `409` — Conflict, such as duplicate book detected without override (`DUPLICATE_BOOK`) or destructive status reset requiring confirmation (`CONFIRMATION_REQUIRED`).
+- `400` — Validation errors (return field-specific messages and domain error codes such as `INVALID_STATUS`, `INVALID_STATUS_TRANSITION`, `INVALID_RATING`, `RATING_NOT_ALLOWED`, `INVALID_COVER_URL`, `INVALID_PHOTO_URL`, `STORAGE_LIMIT_EXCEEDED`, `VALIDATION_ERROR`, `INVALID_JSON_IMPORT`).
+- `404` — Resource not found (`BOOK_NOT_FOUND`, `AUTHOR_NOT_FOUND`, `ROUTE_NOT_FOUND`).
+- `409` — Conflict, such as duplicate book detected without override (`DUPLICATE_BOOK`), duplicate author (`DUPLICATE_AUTHOR`), author still referenced by books (`AUTHOR_HAS_BOOKS`), or destructive status reset requiring confirmation (`CONFIRMATION_REQUIRED`).
 - `500` — Unexpected internal error (`INTERNAL_ERROR`; never expose raw stack traces in UI or error responses).
 
 ---
@@ -161,8 +162,9 @@ For `400` validation errors involving multiple fields, an optional `details` arr
 ## 9. Security & Data Integrity Standards
 
 - **XSS Prevention:** Always escape dynamic strings (`escHtml`) or use `textContent` / safe DOM APIs when rendering book fields, errors, Popovers, Pop-ups, Print Annex entries, or imported JSON data.
-- **Cover URL Validation:** `cover_url` MUST be `null`/empty or a valid `https://` URL (max 2048 chars). Explicitly reject insecure or dangerous schemes (`http:`, `javascript:`, `data:`, `vbscript:`, `file:`). Render cover `<img>` tags with `referrerpolicy="no-referrer"` and `loading="lazy"`, falling back cleanly via delegated error handling to a local inline SVG cover if loading fails.
-- **JSON Import Safety:** Enforce strict JSON parsing, max payload size (10 MB), explicit field whitelisting per book document, full record validation, and rejection of prototype-pollution keys (`__proto__`, `constructor`, `prototype`). Failed imports MUST leave the current store completely unchanged (atomic swap).
+- **Image URL Validation (`cover_url` & `photo_url`):** Both `cover_url` (books) and `photo_url` (authors) MUST be `null`/empty or a valid `https://` URL (max 2048 chars). Explicitly reject insecure or dangerous schemes (`http:`, `javascript:`, `data:`, `vbscript:`, `file:`). Render remote `<img>` tags with `referrerpolicy="no-referrer"` and `loading="lazy"`, falling back cleanly via delegated error handling to a dedicated local inline Ghost SVG (Book Ghost Cover SVG or Author Ghost Avatar SVG) if loading fails.
+- **Open Library Lookup Safety:** Read-only `fetch` requests to `https://openlibrary.org/` MUST use explicit timeouts, treat network errors/non-200 responses as graceful non-fatal misses (falling back to the matching Ghost SVG), and validate any returned image URL through the HTTPS-only validator before storing or rendering.
+- **JSON Import Safety:** Enforce strict JSON parsing, max payload size (10 MB), explicit field whitelisting per book and author document, full record validation, and rejection of prototype-pollution keys (`__proto__`, `constructor`, `prototype`). Failed imports MUST leave the current store completely unchanged (atomic swap).
 - **Safe Browser Storage:** Wrap all `localStorage` reads/writes in `try/catch` with automatic fallback to in-memory storage so sandboxed iframes or disabled storage never crash the app.
 
 ---
@@ -173,8 +175,8 @@ For `400` validation errors involving multiple fields, an optional `details` arr
 - **Test File Naming:** `[filename].test.js` placed under `tests/unit/` or `tests/integration/`.
 - **Structure:** All tests MUST follow the **AAA pattern** (`// Arrange`, `// Act`, `// Assert`).
 - **Scope:**
-  - **Unit Tests:** Validators (`book-validator`, `cover_url`, JSON import), `JsonDocumentStore` (with mocked storage adapter & fallback), `BookService` (all business rules & edge cases), `BookController` / `VirtualRouter`, and UI pure helpers (sanitization, `escHtml`, filtering, sorting).
-  - **Integration Tests:** Full `/api/v1/*` virtual router flows (CRUD, duplicate conflict + override, rating rules, JSON export/import round-trip) AND automated v4.0 integrity checks on the built `dist/globerbooks.html` (no literal `'<!DOCTYPE html>'` in `<script>`, no inline `onclick=`/`onerror=`, valid `APP_META` & 120-book `APP_DATA`, balanced braces, zero external JS/CSS/font CDNs).
+  - **Unit Tests:** Validators (`book-validator`, `author-validator`, URL validation, JSON import), `JsonDocumentStore` (`books` + `authors` with mocked storage adapter & fallback), `BookService`, `AuthorService`, `DatabaseService`, `OpenLibraryLookupService` (with mocked `fetchImpl` — zero live network calls in tests), controllers / `VirtualRouter`, and UI pure helpers (sanitization, `escHtml`, filtering, sorting, dual Ghost SVGs, 5-star rating rendering).
+  - **Integration Tests:** Full `/api/v1/*` virtual router flows (books CRUD, authors CRUD, lookup endpoints with mocked fetch, duplicate conflict + override, rating rules, JSON export/import round-trip) AND automated v4.0 integrity checks on the built `dist/globerbooks.html` (no literal `'<!DOCTYPE html>'` in `<script>`, no inline `onclick=`/`onerror=`, valid `APP_META`, 12-author & 120-book `APP_DATA`, 5-star yellow SVG markup, balanced braces, zero external JS/CSS/font CDNs).
 - **Oracle Integrity:** Tests MUST assert requirements from `spec.md` (including negative/error paths, status codes, error codes, and edge cases) — never weak assertions that merely mirror broken implementation output.
 
 ---
