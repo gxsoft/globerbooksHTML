@@ -1,0 +1,397 @@
+# GloberBooks Product Specification
+
+## 1. Overview
+
+- **Problem Statement:** Readers need a fast, portable, self-contained personal reading list tracker to organize books they want to read, are currently reading, and have completed—complete with cover art, ratings, filtering, and portable JSON backups—without requiring a backend server or cloud account.
+- **Target Users:** Individual readers managing personal reading libraries directly in their browser (starting from a curated 120-book Science Fiction and Argentine Literature catalog in English, up to an MVP cap of 250 books).
+- **Success Metrics:**
+  - User can add a new book in under 10 seconds.
+  - User can browse their full library (120 starter books, up to 250 MVP cap) immediately in both Card View and List View with book covers and graceful Ghost Cover fallbacks.
+  - Zero data loss across browser sessions (profile-scoped browser `localStorage` persistence for `DEMO` / `TEST` + explicit JSON Export/Import).
+  - 100% of business rules enforced identically in automated tests and interactive browser usage.
+
+---
+
+## 2. User Stories
+
+### US-001: Add Book
+
+**As a** reader
+**I want** to add a book with title, author, optional status, optional genre, and optional cover URL
+**So that** I can grow and track my personal reading list within the 250-book MVP capacity
+
+**Acceptance Criteria:**
+- Title is required (trimmed, 1–500 characters).
+- Author is required (trimmed, 1–200 characters).
+- Status is optional, defaults to `"unread"`.
+- Valid statuses: `"unread"`, `"reading"`, `"completed"`.
+- `cover_url` is optional (nullable); if provided, must be a valid `https://` URL (max 2048 chars).
+- `genre` is optional (nullable, trimmed, max 100 chars).
+- System assigns a deterministic slug `id` generated from `author + title` (e.g., `isaac-asimov--foundation`; appending `-2`, `-3`, etc. if added via `force: true` duplicate override) and an ISO-8601 `date_added` timestamp.
+- If initial status is `"completed"`, system automatically sets `date_completed` to the creation timestamp.
+- If the library already contains `250` books (`MAX_BOOKS`), adding a new book is rejected with status `400` (`STORAGE_LIMIT_EXCEEDED`).
+
+### US-002: List, Browse & Filter Books (Card View & List View)
+
+**As a** reader
+**I want** to view all my books in either Card View or List View with covers, filtering, and instant search
+**So that** I can review my reading progress and locate books quickly
+
+**Acceptance Criteria:**
+- Displays all books (up to 250 MVP cap) sorted by `date_added` descending (newest first) by default.
+- Supports toggling between **Card View** and **List View**, displaying each book's cover image from `cover_url`, title, author, genre, status, and rating (if completed).
+- When `cover_url` is missing or fails to load (404/timeout/network error), renders a stylized **Ghost Cover** inline SVG maintaining exact card/row dimensions, and provides a **Refresh Cover** action (retry reload with cache-busting parameter or replace `cover_url` with an alternate cover source).
+- Supports filtering by status (`all`, `unread`, `reading`, `completed`), filtering by genre/author, and instant text search across title and author.
+- Displays a live visible-results counter, a "Clear Filters" button, and a clear empty-state message when no books match or the library is empty.
+
+### US-003: Track Status & Rate Completed Books
+
+**As a** reader
+**I want** to update a book's reading status and assign or edit a 1–5 rating on completed books
+**So that** I can track my reading progress and remember which books I enjoyed
+
+**Acceptance Criteria:**
+- Users can transition a book's status from `"unread"` -> `"reading"` or `"completed"`, and from `"reading"` -> `"unread"` or `"completed"`.
+- When status transitions to `"completed"`, system records `date_completed` (ISO-8601 timestamp).
+- If a book is already `"completed"` and status remains `"completed"`, `rating` and `date_completed` are preserved unchanged.
+- Completed books **cannot** transition back to `"reading"` (re-reading / second-read tracking is disallowed; rejected with `400` `INVALID_STATUS_TRANSITION`).
+- Transitioning a `"completed"` book back to `"unread"` requires explicit confirmation (`confirm: true` in API / confirmation dialog in UI); without confirmation, returns `409` `CONFIRMATION_REQUIRED`; when confirmed, resets `status` to `"unread"` and clears `rating` (`null`) and `date_completed` (`null`).
+- Rating is only allowed for books with status `"completed"`.
+- Rating must be an integer between `1` and `5` inclusive (or `null` to clear a rating).
+- Rating is optional (defaults to `null`).
+- Users can edit a completed book's rating after initial assignment.
+
+### US-004: Prevent Duplicate Books
+
+**As a** reader
+**I want** to be warned when adding a book that matches an existing title and author
+**So that** I do not accidentally add the same book twice, while still allowing intentional overrides for different editions
+
+**Acceptance Criteria:**
+- Compare `title` + `author` using case-insensitive, trimmed normalization.
+- `POST /api/v1/books` returns `409` (`DUPLICATE_BOOK`) with the existing book details unless `force: true` is explicitly passed.
+- UI displays a clear confirmation dialog showing the existing match, allowing the user to cancel or confirm ("Add anyway").
+
+### US-E1: Curated 120-Book English Starter Catalog & Cover URLs
+
+**As a** reader
+**I want** GloberBooks to come preloaded with a curated 120-book catalog in English (70 Science Fiction + 50 Argentine Literature) with `https://` cover URLs
+**So that** I can immediately explore a rich library and track my reading across classic authors
+
+**Acceptance Criteria:**
+- Starter catalog embedded in `APP_DATA` contains **120 exact books**, all titles and metadata in **English**:
+  - **Science Fiction (70 books — 10 per author):**
+    1. Isaac Asimov (10, including *Foundation* and *Robots* series titles)
+    2. Robert A. Heinlein (10)
+    3. Ursula K. Le Guin (10)
+    4. Poul Anderson (10, including *Guardians of Time*)
+    5. Theodore Sturgeon (10)
+    6. Arthur C. Clarke (10)
+    7. Ray Bradbury (10)
+  - **Argentine Literature (50 books — 10 per author):**
+    8. Julio Cortazar (10)
+    9. Jorge Luis Borges (10)
+    10. Juan Jose Saer (10)
+    11. Carlos Gamerro (10)
+    12. Abelardo Castillo (10)
+- Every starter book entry has a deterministic unique `id`, `title`, `author`, `genre`, `status` (`"unread"`), `rating` (`null`), `https://` `cover_url`, and valid `date_added`.
+- Starter catalog loads automatically on first visit for an uninitialized profile and can be reloaded via the profile reset control.
+
+### US-E2: NoSQL JSON Document Store, Generic Local Profiles (`DEMO` / `TEST`) & Session Export/Import
+
+**As a** reader
+**I want** my library persisted in isolated generic browser profiles (`DEMO` and `TEST`), exportable/importable as JSON, and cleanly wipeable on shared computers
+**So that** I can separate demo/test sessions, back up my data safely, and migrate to an external database in the future
+
+**Acceptance Criteria:**
+- Supports two passwordless generic local profiles: **`DEMO`** (default) and **`TEST`**, persisted under isolated `localStorage` keys (`globerbooks_db_DEMO` and `globerbooks_db_TEST`, wrapped in `try/catch` with transparent in-memory fallback).
+- Provides explicit **Clear / Reset Profile Data** control so a user on a shared machine can wipe local browser cache cleanly (with confirmation).
+- Repository interface (`JsonDocumentStore`) abstracts persistence cleanly to support future migration to an external database beyond the 250-book MVP cap.
+- **Export JSON** downloads a formatted `.json` snapshot (`{ schemaVersion, profile, exportedAt, collections: { books: [...] } }`) with clipboard/modal fallback if Blob downloads are blocked.
+- **Import JSON** merges **new books only** (append-only): existing books in the active profile are preserved; incoming records with a colliding `id` or duplicate normalized `(title + author)` are skipped (never overwritten or duplicated); total library size never exceeds `250` books (`MAX_BOOKS`). Invalid JSON or schema rejects the entire import with `400` (`INVALID_JSON_IMPORT`) and leaves existing data untouched.
+
+### US-E3: Self-Contained Interactive UI (v4.0 Popover/Pop-up, HTML Export & Interactive Print PDF)
+
+**As a** reader
+**I want** a polished single-file HTML interface with hover Popovers, floating Pop-ups, theme toggle, clean HTML download, and interactive PDF printing
+**So that** I can inspect book details fluidly, customize my reading workspace, and export clean standalone snapshots
+
+**Acceptance Criteria:**
+- Delivered as a single self-contained file (`dist/globerbooks.html`) following `APP_META` + `APP_DATA` Single Source of Truth.
+- Sticky compact header includes: version badge (`v1.0`) with hover/focus/tap tooltip (`DD/MM/YYYY HH:mm` + changelog), generic profile switcher (`DEMO` / `TEST`), **Download HTML** (with full DOM sanitization before serialization), **Export JSON**, **Import JSON**, **Print / Export PDF**, **Light/Dark theme toggle**, and **Popover `ON / OFF` pill toggle switch**.
+- **Simultaneous Dual Pop-up System:**
+  - Hovering/focusing a book card or list row (when Popover switch is `ON` and pointer is non-touch) displays a dynamic solarized Popover following the cursor (right/left viewport aware, `pointer-events: none`) and activates the Spotlight effect (`.is-spotlight-active` / `.is-dimmed`).
+  - Clicking a book opens a floating, non-blocking, draggable & resizable Pop-up (`role="dialog"`, `Escape` to close, focus restored) showing full book details, cover art (with Ghost Cover + Refresh/Replace Cover URL control), status controls, rating controls, edit/delete actions, and coexisting simultaneously with hover Popovers.
+- **Interactive Print PDF (`@media print`):** A4 layout with print cover header, interactive index, full book annex starting on a new page (all <=250 books cleanly rendered with Ghost Cover SVG fallback for any unavailable cover), and internal `#id` anchor links with back-links.
+
+---
+
+## 3. Business Rules
+
+### BR-001: Status Validation & Downgrade Integrity
+**Given** a user creates a book or updates a book's status
+**When** a status value is provided
+**Then** it must be one of: `"unread"`, `"reading"`, `"completed"`
+**And** invalid values are rejected with status `400` and error code `INVALID_STATUS`.
+
+**Given** a book with status `"completed"` and an assigned `rating` / `date_completed`
+**When** the user submits status `"completed"` again
+**Then** the operation succeeds idempotently and preserves `rating` and `date_completed` unchanged.
+
+**Given** a book with status `"completed"`
+**When** the user attempts to change its status to `"reading"`
+**Then** the system rejects the transition with status `400` and error code `INVALID_STATUS_TRANSITION` (re-reading tracking is not permitted).
+
+**Given** a book with status `"completed"`
+**When** the user requests changing its status to `"unread"` without `confirm: true`
+**Then** the system rejects with status `409` and error code `CONFIRMATION_REQUIRED`
+**And** when resubmitted with `confirm: true`, the status updates to `"unread"` and resets `rating` and `date_completed` to `null`.
+
+### BR-002: Rating Validation
+**Given** a book with status `"completed"`
+**When** a user assigns a rating
+**Then** the system accepts integers `1` through `5` inclusive (or `null` to clear)
+**And** rejects any other value (floats, strings, `< 1`, `> 5`) with status `400` and error code `INVALID_RATING`.
+
+**Given** a book with status `"unread"` or `"reading"`
+**When** a user attempts to assign a non-null rating
+**Then** the system rejects the request with status `400` and error code `RATING_NOT_ALLOWED`.
+
+### BR-003: Duplicate Detection & Import Collision Policy
+**Given** a book with title `"Foundation"` and author `"Isaac Asimov"` already exists
+**When** a user adds a book via `POST /api/v1/books` with the same normalized (trimmed, case-insensitive) `title + author` without `force: true`
+**Then** the system returns status `409`, error code `DUPLICATE_BOOK`, and the existing book summary
+**And** the UI prompts `"This book may already exist. Add anyway?"` allowing the user to confirm (`force: true`) or cancel.
+
+**Given** a user imports a JSON snapshot via `POST /api/v1/database/import`
+**When** an incoming book has an `id` that already exists OR a normalized `(title + author)` matching an existing book or an earlier entry in the same import payload
+**Then** that record is skipped (never imported, never overwrites existing data)
+**And** only strictly new books are appended up to the 250-book MVP cap.
+
+### BR-004: Cover URL, MVP Capacity & JSON Import Integrity
+**Given** a user provides a non-empty `cover_url`
+**When** the system validates the URL
+**Then** only valid `https://` URLs up to 2048 characters are accepted
+**And** non-HTTPS or dangerous schemes (`http:`, `javascript:`, `data:`, `file:`, `vbscript:`) or malformed URLs are rejected with status `400` and error code `INVALID_COVER_URL`.
+
+**Given** the active profile library contains `250` books (`MAX_BOOKS`)
+**When** a user attempts to add or import additional new books exceeding `250` total
+**Then** the operation is rejected with status `400` and error code `STORAGE_LIMIT_EXCEEDED`.
+
+**Given** a user imports a JSON database snapshot
+**When** the JSON is malformed, exceeds 10 MB, lacks `collections.books` array, contains prototype-pollution keys, or contains any structurally invalid book document
+**Then** the system rejects the entire import with status `400` and error code `INVALID_JSON_IMPORT`
+**And** leaves the existing NoSQL JSON store completely unmodified.
+
+---
+
+## 4. Data Model (Conceptual)
+
+### Book Document Entity
+
+- `id`: `string` (deterministic immutable slug derived from normalized `author + "--" + title`, e.g., `"isaac-asimov--foundation"`; suffixed `"-2"`, `"-3"`, etc. only when intentionally created via `force: true` override)
+- `title`: `string` (required, trimmed, 1–500 chars)
+- `author`: `string` (required, trimmed, 1–200 chars)
+- `status`: `enum` (`"unread"` | `"reading"` | `"completed"`, default `"unread"`)
+- `rating`: `integer | null` (`1`–`5`, nullable, only allowed when `status === "completed"`)
+- `cover_url`: `string | null` (valid `https://` URL, max 2048 chars, nullable)
+- `genre`: `string | null` (trimmed, max 100 chars, nullable)
+- `date_added`: `string` (ISO-8601 UTC timestamp, system-generated)
+- `date_completed`: `string | null` (ISO-8601 UTC timestamp, nullable; set when status becomes `"completed"`, cleared to `null` when status moves to `"reading"` or `"unread"`)
+
+### NoSQL JSON Store Snapshot
+
+```json
+{
+  "schemaVersion": "1.0",
+  "profile": "DEMO",
+  "updatedAt": "2026-12-30T00:00:00.000Z",
+  "maxBooks": 250,
+  "collections": {
+    "books": []
+  }
+}
+```
+
+### Generic Local Profile Enum
+- `profile`: `"DEMO"` | `"TEST"` (passwordless local workspace namespaces; no user credentials stored).
+
+---
+
+## 5. Virtual REST API Contract (`/api/v1/*`)
+
+All routes execute in-browser via `VirtualRouter` returning `{ status: number, body: object }`.
+
+### `GET /api/v1/books`
+**Purpose:** Retrieve books in the active profile with optional filtering.
+**Query Parameters:**
+- `status` (optional): `unread` | `reading` | `completed`
+- `genre` (optional): exact case-insensitive genre match
+- `search` (optional): case-insensitive substring match against `title` or `author`
+
+**Success Response (`200`):**
+```json
+{
+  "books": [
+    {
+      "id": "uuid-string",
+      "title": "Foundation",
+      "author": "Isaac Asimov",
+      "genre": "Science Fiction",
+      "status": "completed",
+      "rating": 5,
+      "cover_url": "https://covers.openlibrary.org/b/isbn/9780553293357-M.jpg",
+      "date_added": "2026-12-30T00:00:00.000Z",
+      "date_completed": "2026-12-30T01:00:00.000Z"
+    }
+  ],
+  "total": 1,
+  "maxBooks": 250,
+  "profile": "DEMO"
+}
+```
+**Error Responses:**
+- `400` (`INVALID_STATUS`): invalid `status` query filter.
+
+### `POST /api/v1/books`
+**Purpose:** Add a new book (subject to 250-book MVP cap and duplicate check).
+**Request Body:**
+```json
+{
+  "title": "Foundation",
+  "author": "Isaac Asimov",
+  "genre": "Science Fiction",
+  "status": "unread",
+  "cover_url": "https://covers.openlibrary.org/b/isbn/9780553293357-M.jpg",
+  "force": false
+}
+```
+**Success Response (`201`):**
+```json
+{
+  "id": "uuid-string",
+  "book": { "...": "..." },
+  "message": "Book added successfully"
+}
+```
+**Error Responses:**
+- `400` (`VALIDATION_ERROR` / `INVALID_STATUS` / `INVALID_COVER_URL` / `STORAGE_LIMIT_EXCEEDED`): missing/invalid fields or 250-book cap reached.
+- `409` (`DUPLICATE_BOOK`): duplicate `title + author` detected without `force: true` (includes `existingBook` summary).
+
+### `PUT /api/v1/books/:id`
+**Purpose:** Update a book's editable metadata (`title`, `author`, `genre`, `cover_url`), including replacing an unreachable cover URL.
+**Success Response (`200`):** `{ "book": { "...": "..." }, "message": "Book updated successfully" }`
+**Error Responses:**
+- `400`: validation failure (`VALIDATION_ERROR` / `INVALID_COVER_URL`).
+- `404` (`BOOK_NOT_FOUND`): book ID does not exist.
+
+### `PUT /api/v1/books/:id/status`
+**Purpose:** Update a book's reading status (`unread` | `reading` | `completed`).
+**Request Body:** `{ "status": "completed", "confirm": false }` (`confirm: true` required when transitioning `"completed"` -> `"unread"`).
+**Success Response (`200`):** `{ "book": { "...": "..." }, "message": "Status updated successfully" }`
+**Error Responses:**
+- `400` (`INVALID_STATUS`): invalid status value.
+- `400` (`INVALID_STATUS_TRANSITION`): attempting `"completed"` -> `"reading"` (disallowed).
+- `409` (`CONFIRMATION_REQUIRED`): attempting `"completed"` -> `"unread"` without `confirm: true`.
+- `404` (`BOOK_NOT_FOUND`): book ID does not exist.
+
+### `PUT /api/v1/books/:id/rating`
+**Purpose:** Set, update, or clear rating for a completed book.
+**Request Body:** `{ "rating": 5 }`
+**Success Response (`200`):** `{ "book": { "...": "..." }, "message": "Rating updated successfully" }`
+**Error Responses:**
+- `400` (`INVALID_RATING` or `RATING_NOT_ALLOWED`): invalid rating value or book not marked `"completed"`.
+- `404` (`BOOK_NOT_FOUND`): book ID does not exist.
+
+### `DELETE /api/v1/books/:id`
+**Purpose:** Delete a book from the active profile collection.
+**Success Response (`200`):** `{ "id": "uuid-string", "message": "Book deleted successfully" }`
+**Error Responses:**
+- `404` (`BOOK_NOT_FOUND`): book ID does not exist.
+
+### `GET /api/v1/database/export`
+**Purpose:** Export the complete NoSQL JSON database snapshot for the active profile.
+**Success Response (`200`):** Full snapshot JSON (`{ schemaVersion, profile, exportedAt, maxBooks, collections: { books } }`).
+
+### `POST /api/v1/database/import`
+**Purpose:** Append-only import of validated new books (skips colliding `id`s and duplicate `(title + author)` entries; enforces 250-book MVP cap).
+**Success Response (`200`):**
+```json
+{
+  "importedCount": 2,
+  "skippedCount": 5,
+  "total": 122,
+  "message": "Database imported successfully"
+}
+```
+**Error Responses:**
+- `400` (`INVALID_JSON_IMPORT` or `STORAGE_LIMIT_EXCEEDED`): invalid JSON structure, invalid records, or resulting count exceeds 250 books.
+
+### `POST /api/v1/database/reset`
+**Purpose:** Wipe local profile data or reload the 120-book starter catalog for the active generic profile (`DEMO` or `TEST`).
+**Request Body:** `{ "mode": "clear" | "seed" }`
+**Success Response (`200`):** `{ "profile": "DEMO", "total": 0, "message": "Profile storage reset successfully" }`
+**Error Responses:**
+- `400` (`VALIDATION_ERROR`): invalid `mode` value.
+
+---
+
+## 6. Out of Scope (Phases 1–4)
+
+- Password-based authentication, user registration, or multi-tenant cloud accounts (only passwordless generic local profiles `DEMO` / `TEST` are supported).
+- Runtime backend server (Express, external cloud database, or SQLite/WASM; external DB migration is planned post-MVP).
+- Library scale above 250 books (hard MVP cap).
+- Binary image file uploads for book covers (covers use `https://` `cover_url` links + Ghost Cover fallback + Refresh/Replace URL).
+- Live third-party book metadata search APIs (Goodreads / Amazon / Google Books API integrations).
+- Social features (sharing reading lists, public reviews).
+- Native mobile application (web browser only).
+- Author biography field/endpoint (`author_bio` is explicitly excluded from Phases 1–4 and reserved for Phase 5 Drift Management).
+
+---
+
+## 7. Decision Log
+
+### DEC-001: Duplicate Handling
+- **Date:** 2026-12-30
+- **Decision:** Case-insensitive, trimmed comparison of `title + author`; duplicate on `POST /api/v1/books` returns `409` with override option (`force: true`).
+- **Rationale:** Users may capitalize or space titles differently; warning with an explicit override prevents accidental duplicates while permitting alternate editions.
+
+### DEC-002: Rating Editing
+- **Date:** 2026-12-30
+- **Decision:** Ratings on `"completed"` books can be updated or cleared (`null`) after initial assignment.
+- **Rationale:** Readers' opinions evolve over time; flexible rating updates improve usability without weakening rating integrity.
+
+### DEC-003: 100% Browser-Only Runtime & Simulated NoSQL JSON Store
+- **Date:** 2026-12-30
+- **Decision:** Deliver a 100% browser-only single-file HTML app (`dist/globerbooks.html`) using an in-browser NoSQL JSON Document Store (`localStorage` + in-memory fallback) with Export/Import JSON and an in-browser Virtual REST Router (`/api/v1/*`), without Express or SQLite.
+- **Rationale:** Eliminates runtime server setup, fulfills self-contained HTML v4.0 portability, and preserves the exact SDD layered architecture and testable `/api/v1/*` contracts required by the course.
+
+### DEC-004: URL-Based Book Covers & Curated 120-Book English Starter Catalog
+- **Date:** 2026-12-30
+- **Decision:** Store covers as validated `https://` URLs (`cover_url`) displayed in Card View, List View, Popover, and Pop-up; embed 120 curated English books (70 SF + 50 Argentine Literature) in `APP_DATA`.
+- **Rationale:** Keeps JSON snapshots compact (~35–50 KB) for fast `localStorage` caching and session Export/Import while providing immediate rich catalog value.
+
+### DEC-005: Status Transitions from Completed (Clarify Loop Q1)
+- **Date:** 2026-12-30
+- **Decision:** Once `"completed"`, a book keeps its `rating` and `date_completed` if saved as `"completed"` again; transitioning `"completed"` -> `"reading"` is disallowed (`400 INVALID_STATUS_TRANSITION`, no 2nd-read tracking); transitioning `"completed"` -> `"unread"` requires explicit confirmation (`409 CONFIRMATION_REQUIRED` without `confirm: true`) and clears `rating` and `date_completed` to `null`.
+- **Rationale:** Prevents accidental loss of ratings/completion dates, enforces single-completion tracking, and preserves strict `BR-002` rating integrity.
+
+### DEC-006: Deterministic Slug ID (`author + title`) & Append-Only JSON Import (Clarify Loop Q2)
+- **Date:** 2026-12-30
+- **Decision:** Generate immutable deterministic slug IDs from normalized `author + "--" + title` (e.g., `isaac-asimov--foundation`, with `-2`, `-3` suffix only on explicit `force: true` alternate editions). `POST /api/v1/database/import` appends strictly new books only; colliding `id`s or duplicate normalized `(title + author)` entries are skipped without overwriting existing data.
+- **Rationale:** Human-readable deterministic IDs align naturally with NoSQL JSON snapshots, prevent duplicate collisions across imports and seed reloads, and provide clean `#anexo-<id>` Print PDF anchors.
+
+### DEC-007: Ghost Cover Fallback & Refresh/Replace Cover Action (Clarify Loop Q3)
+- **Date:** 2026-12-30
+- **Decision:** Missing or unreachable `cover_url` images render a symmetric inline SVG **Ghost Cover** across Card View, List View, Popover, Pop-up, and Print/PDF, accompanied by a **Refresh Cover** action (cache-busted reload + quick Replace Cover URL option in Pop-up).
+- **Rationale:** Preserves v4.0 visual grid symmetry and print cleanliness while giving users immediate recovery when remote cover links break.
+
+### DEC-008: 250-Book MVP Capacity Cap (Clarify Loop Q4)
+- **Date:** 2026-12-30
+- **Decision:** Enforce `MAX_BOOKS = 250` across creation and JSON import (`STORAGE_LIMIT_EXCEEDED`), designing `JsonDocumentStore` behind a clean repository interface for future migration to an external database.
+- **Rationale:** Guarantees smooth browser DOM rendering, bounded `localStorage` footprint, and readable Print/PDF annexes for the MVP.
+
+### DEC-009: Generic Local Profiles (`DEMO` & `TEST`) and HTTPS-Only Covers (Clarify Loop Q5)
+- **Date:** 2026-12-30
+- **Decision:** Provide two passwordless generic local profiles (`DEMO` and `TEST`) with isolated `localStorage` namespaces and a local Reset/Clear Data control; enforce `https://`-only `cover_url` links (`referrerpolicy="no-referrer"`).
+- **Rationale:** Keeps authentication out of scope (zero passwords stored) while cleanly separating demo and test sessions and preventing mixed-content HTTP cover URLs.

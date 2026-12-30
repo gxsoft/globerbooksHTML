@@ -16,7 +16,7 @@
 - **Runtime Architecture (100% Browser-Only — Zero Server):**
   - The deliverable application is a **single, 100% self-contained HTML file** (`dist/globerbooks.html`) built with **Plain HTML5 + CSS3 + Vanilla JavaScript**.
   - **Zero runtime server:** No Express, no Node.js runtime server, no SQLite/WASM binaries, and zero external JS/CSS/font CDNs. The user opens `dist/globerbooks.html` directly in any modern browser.
-  - **Internet Connectivity:** Used exclusively to display remote book cover images from validated `cover_url` links (`http://` / `https://`), with graceful local inline SVG fallbacks if a cover URL is missing or unreachable.
+  - **Internet Connectivity:** Used exclusively to display remote book cover images from validated `cover_url` links (`https://` only), with graceful local inline SVG fallbacks if a cover URL is missing or unreachable.
 - **Simulated NoSQL JSON Document Store (`JsonDocumentStore`):**
   - Lightweight in-browser document store modeling a JSON NoSQL database (`{ schemaVersion, updatedAt, collections: { books: [...] } }`) with document operations (`findAll`, `findById`, `findOne`, `insertOne`, `updateOne`, `deleteOne`, `exportSnapshot`, `importSnapshot`).
   - **Browser Session Persistence:** Stored in `localStorage` wrapped in `try/catch` with transparent in-memory fallback (per v4.0 self-contained HTML guide).
@@ -151,9 +151,9 @@ For `400` validation errors involving multiple fields, an optional `details` arr
 
 - `200` — Success with data (or successful update/import).
 - `201` — Resource created.
-- `400` — Validation errors (return field-specific messages and domain error codes such as `INVALID_STATUS`, `INVALID_RATING`, `RATING_NOT_ALLOWED`, `INVALID_COVER_URL`, `VALIDATION_ERROR`, `INVALID_JSON_IMPORT`).
+- `400` — Validation errors (return field-specific messages and domain error codes such as `INVALID_STATUS`, `INVALID_STATUS_TRANSITION`, `INVALID_RATING`, `RATING_NOT_ALLOWED`, `INVALID_COVER_URL`, `STORAGE_LIMIT_EXCEEDED`, `VALIDATION_ERROR`, `INVALID_JSON_IMPORT`).
 - `404` — Resource not found (`BOOK_NOT_FOUND`, `ROUTE_NOT_FOUND`).
-- `409` — Conflict, such as duplicate book detected without override (`DUPLICATE_BOOK`).
+- `409` — Conflict, such as duplicate book detected without override (`DUPLICATE_BOOK`) or destructive status reset requiring confirmation (`CONFIRMATION_REQUIRED`).
 - `500` — Unexpected internal error (`INTERNAL_ERROR`; never expose raw stack traces in UI or error responses).
 
 ---
@@ -161,7 +161,7 @@ For `400` validation errors involving multiple fields, an optional `details` arr
 ## 9. Security & Data Integrity Standards
 
 - **XSS Prevention:** Always escape dynamic strings (`escHtml`) or use `textContent` / safe DOM APIs when rendering book fields, errors, Popovers, Pop-ups, Print Annex entries, or imported JSON data.
-- **Cover URL Validation:** `cover_url` MUST be `null`/empty or a valid `http://` / `https://` URL (max 2048 chars). Explicitly reject dangerous schemes (`javascript:`, `data:`, `vbscript:`, `file:`). Render cover `<img>` tags with `referrerpolicy="no-referrer"` and `loading="lazy"`, falling back cleanly via delegated error handling to a local inline SVG cover if loading fails.
+- **Cover URL Validation:** `cover_url` MUST be `null`/empty or a valid `https://` URL (max 2048 chars). Explicitly reject insecure or dangerous schemes (`http:`, `javascript:`, `data:`, `vbscript:`, `file:`). Render cover `<img>` tags with `referrerpolicy="no-referrer"` and `loading="lazy"`, falling back cleanly via delegated error handling to a local inline SVG cover if loading fails.
 - **JSON Import Safety:** Enforce strict JSON parsing, max payload size (10 MB), explicit field whitelisting per book document, full record validation, and rejection of prototype-pollution keys (`__proto__`, `constructor`, `prototype`). Failed imports MUST leave the current store completely unchanged (atomic swap).
 - **Safe Browser Storage:** Wrap all `localStorage` reads/writes in `try/catch` with automatic fallback to in-memory storage so sandboxed iframes or disabled storage never crash the app.
 
