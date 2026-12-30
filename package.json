@@ -1,0 +1,16 @@
+{
+  "name": "globerbooks",
+  "version": "1.0.0",
+  "description": "GloberBooks — 100% browser-only self-contained personal reading list tracker built with Spec-Driven Development (SDD).",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "build": "node scripts/build-html.js"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^3.2.4",
+    "vitest": "^3.2.4"
+  }
+}
