@@ -1,8 +1,11 @@
 import { AppError, InternalError, NotFoundError } from '../errors/app-error.js';
 import { JsonDocumentStore } from '../repositories/json-document-store.js';
 import { SafeStorageAdapter } from '../repositories/storage-adapter.js';
+import { AuthorService } from '../services/author-service.js';
 import { BookService } from '../services/book-service.js';
 import { DatabaseService } from '../services/database-service.js';
+import { OpenLibraryLookupService } from '../services/openlibrary-service.js';
+import { AuthorController } from './author-controller.js';
 import { BookController } from './book-controller.js';
 import { DatabaseController } from './database-controller.js';
 
@@ -52,6 +55,37 @@ function matchRoutePattern(pattern, pathname) {
 }
 
 /**
+ * Build the complete 15-route Virtual REST API table for books, authors, lookups, and database ops.
+ * @param {{bookController: BookController, authorController?: AuthorController, databaseController: DatabaseController}} controllers
+ * @returns {Array<{method: string, pattern: string, handler: Function}>}
+ */
+function buildRoutes({ bookController, authorController, databaseController }) {
+  const routes = [
+    { method: 'GET', pattern: '/api/v1/books', handler: (req) => bookController.listBooks(req) },
+    { method: 'POST', pattern: '/api/v1/books', handler: (req) => bookController.createBook(req) },
+    { method: 'PUT', pattern: '/api/v1/books/:id', handler: (req) => bookController.updateBook(req) },
+    { method: 'PUT', pattern: '/api/v1/books/:id/status', handler: (req) => bookController.updateStatus(req) },
+    { method: 'PUT', pattern: '/api/v1/books/:id/rating', handler: (req) => bookController.updateRating(req) },
+    { method: 'DELETE', pattern: '/api/v1/books/:id', handler: (req) => bookController.deleteBook(req) },
+    { method: 'GET', pattern: '/api/v1/database/export', handler: (req) => databaseController.exportDatabase(req) },
+    { method: 'POST', pattern: '/api/v1/database/import', handler: (req) => databaseController.importDatabase(req) },
+    { method: 'POST', pattern: '/api/v1/database/reset', handler: (req) => databaseController.resetProfile(req) },
+  ];
+
+  if (authorController) {
+    routes.push(
+      { method: 'GET', pattern: '/api/v1/authors', handler: (req) => authorController.listAuthors(req) },
+      { method: 'POST', pattern: '/api/v1/authors', handler: (req) => authorController.createAuthor(req) },
+      { method: 'PUT', pattern: '/api/v1/authors/:id', handler: (req) => authorController.updateAuthor(req) },
+      { method: 'DELETE', pattern: '/api/v1/authors/:id', handler: (req) => authorController.deleteAuthor(req) },
+      { method: 'GET', pattern: '/api/v1/lookup/book-cover', handler: (req) => authorController.lookupBookCover(req) },
+      { method: 'GET', pattern: '/api/v1/lookup/author-photo', handler: (req) => authorController.lookupAuthorPhoto(req) },
+    );
+  }
+  return routes;
+}
+
+/**
  * In-browser Virtual REST Router dispatching all /api/v1/* endpoints with standard error handling.
  */
 export class VirtualRouter {
@@ -59,44 +93,11 @@ export class VirtualRouter {
    * Create a VirtualRouter with injected controllers.
    * @param {object} dependencies - Controller dependencies.
    * @param {BookController} dependencies.bookController - Book route controller.
+   * @param {AuthorController} [dependencies.authorController] - Author & Open Library lookup controller.
    * @param {DatabaseController} dependencies.databaseController - Database route controller.
    */
-  constructor({ bookController, databaseController }) {
-    this.routes = [
-      { method: 'GET', pattern: '/api/v1/books', handler: (req) => bookController.listBooks(req) },
-      { method: 'POST', pattern: '/api/v1/books', handler: (req) => bookController.createBook(req) },
-      { method: 'PUT', pattern: '/api/v1/books/:id', handler: (req) => bookController.updateBook(req) },
-      {
-        method: 'PUT',
-        pattern: '/api/v1/books/:id/status',
-        handler: (req) => bookController.updateStatus(req),
-      },
-      {
-        method: 'PUT',
-        pattern: '/api/v1/books/:id/rating',
-        handler: (req) => bookController.updateRating(req),
-      },
-      {
-        method: 'DELETE',
-        pattern: '/api/v1/books/:id',
-        handler: (req) => bookController.deleteBook(req),
-      },
-      {
-        method: 'GET',
-        pattern: '/api/v1/database/export',
-        handler: (req) => databaseController.exportDatabase(req),
-      },
-      {
-        method: 'POST',
-        pattern: '/api/v1/database/import',
-        handler: (req) => databaseController.importDatabase(req),
-      },
-      {
-        method: 'POST',
-        pattern: '/api/v1/database/reset',
-        handler: (req) => databaseController.resetProfile(req),
-      },
-    ];
+  constructor({ bookController, authorController = null, databaseController }) {
+    this.routes = buildRoutes({ bookController, authorController, databaseController });
   }
 
   /**
@@ -140,20 +141,27 @@ export class VirtualRouter {
  * @param {SafeStorageAdapter} [options.storageAdapter] - Storage adapter backend.
  * @param {'DEMO'|'TEST'} [options.profile='DEMO'] - Active generic profile.
  * @param {Array<object>} [options.seedBooks=[]] - Starter catalog seed books.
+ * @param {Array<object>} [options.seedAuthors=[]] - Starter catalog seed authors.
  * @param {number} [options.maxBooks=250] - MVP capacity limit.
- * @returns {{store: JsonDocumentStore, bookService: BookService, databaseService: DatabaseService, router: VirtualRouter}}
+ * @param {typeof fetch|null} [options.fetchImpl] - Optional injectable fetch for Open Library lookups.
+ * @returns {object} Wired GloberBooks services and VirtualRouter.
  */
 export function createGloberBooksApi({
   storageAdapter = new SafeStorageAdapter(),
   profile = 'DEMO',
   seedBooks = [],
+  seedAuthors = [],
   maxBooks = 250,
+  fetchImpl = undefined,
 } = {}) {
-  const store = new JsonDocumentStore({ storageAdapter, profile, seedBooks, maxBooks });
-  const bookService = new BookService({ store, maxBooks });
+  const store = new JsonDocumentStore({ storageAdapter, profile, seedBooks, seedAuthors, maxBooks });
+  const authorService = new AuthorService({ store });
+  const bookService = new BookService({ store, authorService, maxBooks });
   const databaseService = new DatabaseService({ store, maxBooks });
+  const openLibraryService = new OpenLibraryLookupService({ fetchImpl });
   const bookController = new BookController({ bookService });
+  const authorController = new AuthorController({ authorService, openLibraryService });
   const databaseController = new DatabaseController({ databaseService });
-  const router = new VirtualRouter({ bookController, databaseController });
-  return { store, bookService, databaseService, router };
+  const router = new VirtualRouter({ bookController, authorController, databaseController });
+  return { store, authorService, bookService, databaseService, openLibraryService, router };
 }

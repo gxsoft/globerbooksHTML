@@ -2,9 +2,9 @@
 
 ## Summary
 
-- **Tasks Completed:** 9 / 16
-- **Current Task:** Task 6E — Wire /api/v1/authors & /api/v1/lookup/* Virtual Routes
-- **Time Spent:** 2h 15m
+- **Tasks Completed:** 10 / 16
+- **Current Task:** Task 7 — Author APP_META & Open Library 120-Book + 12-Author Starter Catalog
+- **Time Spent:** 2h 30m
 
 ## Task Log
 
@@ -18,7 +18,8 @@
 | Task 6 | Implement Virtual REST Controllers & Router (/api/v1/*) | ✅ Accepted | 1 | 15m | Commit `ee59ee3` — 54/54 tests, 99.79% lines; Checkpoint 2 green |
 | Task 6B | Implement Author Validator, Multi-Collection JsonDocumentStore & Snapshot Support | ✅ Accepted | 1 | 15m | Commit `febd8e0` — 63/63 tests, 99.45% lines |
 | Task 6C | Implement AuthorService & OpenLibraryLookupService | ✅ Accepted | 1 | 15m | Commit `f36add6` — 71/71 tests, 99.10% lines |
-| Task 6D | Link BookService & DatabaseService with Authors Collection | ✅ Accepted | 1 | 15m | 71/71 tests, 99.13% lines |
+| Task 6D | Link BookService & DatabaseService with Authors Collection | ✅ Accepted | 1 | 15m | Commit `daf9a76` — 71/71 tests, 99.13% lines |
+| Task 6E | Wire /api/v1/authors & /api/v1/lookup/* Virtual Routes | ✅ Accepted | 1 | 15m | 72/72 tests, 99.17% lines |
 
 ## Rejection Log
 
