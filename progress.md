@@ -2,9 +2,9 @@
 
 ## Summary
 
-- **Tasks Completed:** 12 / 16
-- **Current Task:** Task 9 — Build Self-Contained v4.0 Stylesheets & Semantic HTML Shell
-- **Time Spent:** 3h 00m
+- **Tasks Completed:** 13 / 16
+- **Current Task:** Task 10 — Implement Frontend Book & Author Views + Application Controller
+- **Time Spent:** 3h 15m
 
 ## Task Log
 
@@ -21,7 +21,8 @@
 | Task 6D | Link BookService & DatabaseService with Authors Collection | ✅ Accepted | 1 | 15m | Commit `daf9a76` — 71/71 tests, 99.13% lines |
 | Task 6E | Wire /api/v1/authors & /api/v1/lookup/* Virtual Routes | ✅ Accepted | 1 | 15m | Commit `eda1509` — 72/72 tests, 99.17% lines |
 | Task 7 | Author APP_META & Open Library 120-Book + 12-Author Starter Catalog | ✅ Accepted | 1 | 15m | Commit `3df3d26` — 75/75 tests, 99.51% lines |
-| Task 8 | Implement Frontend Pure UI Helpers, Dual Ghost SVGs & 5-Star Yellow Rating Renderer | ✅ Accepted | 1 | 15m | 81/81 tests, 99.50% lines |
+| Task 8 | Implement Frontend Pure UI Helpers, Dual Ghost SVGs & 5-Star Yellow Rating Renderer | ✅ Accepted | 1 | 15m | Commit `e80afe7` — 81/81 tests, 99.50% lines |
+| Task 9 | Build Self-Contained v4.0 Stylesheets & Semantic HTML Shell | ✅ Accepted | 1 | 15m | 81/81 tests; styles/print/template <= 300 lines |
 
 ## Rejection Log
 

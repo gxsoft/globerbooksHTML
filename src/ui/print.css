@@ -1,0 +1,179 @@
+/* ==========================================================================
+   GloberBooks Print / Interactive PDF Stylesheet (@media print — A4)
+   ========================================================================== */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 9.5pt;
+    line-height: 1.45;
+  }
+
+  .app-header,
+  .toolbar,
+  .results-bar,
+  .book-footer,
+  .author-card-actions,
+  .inline-remove-vote,
+  .inline-hover-hint,
+  .solar-popover,
+  .floating-popup,
+  .modal-backdrop,
+  .toast,
+  [data-refresh-cover],
+  [data-refresh-author-photo] {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-cover {
+    border-bottom: 2px solid #111111;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  .print-cover h1 {
+    margin: 0 0 4px;
+    font-size: 16pt;
+    font-family: Georgia, serif;
+  }
+
+  .print-meta {
+    font-size: 8.5pt;
+    color: #444444;
+  }
+
+  .print-index {
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    columns: 2;
+    column-gap: 18px;
+  }
+
+  .print-index h2 {
+    column-span: all;
+    margin: 0 0 8px;
+    font-size: 11.5pt;
+  }
+
+  .print-index ol {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 8.2pt;
+  }
+
+  .print-index li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 2px;
+  }
+
+  .print-index a {
+    color: #111111;
+    text-decoration: underline;
+  }
+
+  .stats-strip {
+    grid-template-columns: repeat(6, 1fr) !important;
+    margin-bottom: 12px;
+  }
+
+  .stat-tile,
+  .book-item,
+  .author-card {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 1px solid #cccccc !important;
+    opacity: 1 !important;
+    filter: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .books-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .print-annex {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .annex-item {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 12px;
+    border: 1px solid #cccccc;
+    border-left: 4px solid #111111;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .annex-cover {
+    width: 62px;
+    height: 92px;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #cccccc;
+  }
+
+  .annex-cover img,
+  .annex-cover svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .annex-item h3 {
+    margin: 0 0 4px;
+    font-size: 10.5pt;
+    font-family: Georgia, serif;
+  }
+
+  .annex-item p {
+    margin: 2px 0;
+    font-size: 8.6pt;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .annex-nav {
+    margin-top: 6px;
+    font-size: 8pt;
+  }
+
+  .annex-nav a {
+    color: #111111;
+    margin-right: 12px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}
