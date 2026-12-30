@@ -5,6 +5,7 @@ import {
   normalizeBookKey,
   validateBookUpdateInput,
   validateNewBookInput,
+  validateRating,
   validateStatus,
 } from '../validators/book-validator.js';
 
@@ -184,5 +185,69 @@ export class BookService {
       throw new NotFoundError(`Book "${id}" not found`, 'BOOK_NOT_FOUND');
     }
     return { id, message: 'Book deleted successfully' };
+  }
+
+  /**
+   * Update a book's reading status enforcing BR-001 and DEC-005 state transitions.
+   * @param {string} id - Existing book slug ID.
+   * @param {object} input - Status payload ({ status, confirm? }).
+   * @returns {Promise<object>} Updated Book document.
+   */
+  async updateStatus(id, input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      throw new ValidationError('Status payload must be a JSON object', 'VALIDATION_ERROR');
+    }
+    const nextStatus = validateStatus(input.status, false);
+    const existingBook = await this.store.findById(id);
+    if (!existingBook) {
+      throw new NotFoundError(`Book "${id}" not found`, 'BOOK_NOT_FOUND');
+    }
+
+    if (existingBook.status === 'completed') {
+      if (nextStatus === 'completed') {
+        return existingBook;
+      }
+      if (nextStatus === 'reading') {
+        throw new ValidationError(
+          'Completed books cannot transition back to reading; reset to unread with confirmation instead.',
+          'INVALID_STATUS_TRANSITION',
+        );
+      }
+      if (input.confirm !== true) {
+        throw new ConflictError(
+          'Resetting a completed book to unread will clear its rating and completion date. Please confirm.',
+          'CONFIRMATION_REQUIRED',
+          { bookId: id, currentStatus: 'completed', targetStatus: 'unread' },
+        );
+      }
+      return this.store.updateOne(id, { status: 'unread', rating: null, date_completed: null });
+    }
+
+    const dateCompleted = nextStatus === 'completed' ? new Date().toISOString() : null;
+    return this.store.updateOne(id, { status: nextStatus, date_completed: dateCompleted });
+  }
+
+  /**
+   * Assign, edit, or clear a 1..5 integer rating on a completed book (BR-002, DEC-002).
+   * @param {string} id - Existing book slug ID.
+   * @param {object} input - Rating payload ({ rating: 1..5 | null }).
+   * @returns {Promise<object>} Updated Book document.
+   */
+  async updateRating(id, input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input) || !('rating' in input)) {
+      throw new ValidationError('Rating payload must provide a rating field', 'INVALID_RATING');
+    }
+    const rating = validateRating(input.rating);
+    const existingBook = await this.store.findById(id);
+    if (!existingBook) {
+      throw new NotFoundError(`Book "${id}" not found`, 'BOOK_NOT_FOUND');
+    }
+    if (rating !== null && existingBook.status !== 'completed') {
+      throw new ValidationError(
+        'Ratings can only be assigned to books with status "completed"',
+        'RATING_NOT_ALLOWED',
+      );
+    }
+    return this.store.updateOne(id, { rating });
   }
 }

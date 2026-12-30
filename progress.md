@@ -2,9 +2,9 @@
 
 ## Summary
 
-- **Tasks Completed:** 4 / 12
-- **Current Task:** Task 5 — Implement Status State Machine, Rating Integrity & DatabaseService
-- **Time Spent:** 1h 00m
+- **Tasks Completed:** 5 / 12
+- **Current Task:** Task 6 — Implement Virtual REST Controllers & Router (/api/v1/*)
+- **Time Spent:** 1h 15m
 
 ## Task Log
 
@@ -13,7 +13,8 @@
 | Task 1 | Initialize Dev Tooling & Error Hierarchy | ✅ Accepted | 1 | 15m | Commit `f5490b5` — 7/7 tests, 100% coverage |
 | Task 2 | Implement Domain Validators & Deterministic Slug ID Generator | ✅ Accepted | 1 | 15m | Commit `80498e2` — 25/25 tests, 100% lines |
 | Task 3 | Implement Simulated NoSQL JsonDocumentStore & Safe Storage Adapter | ✅ Accepted | 1 | 15m | Commit `b01a194` — 32/32 tests, 99.63% lines; Checkpoint 1 green |
-| Task 4 | Implement BookService Core CRUD & Duplicate Detection | ✅ Accepted | 1 | 15m | 39/39 tests, 99.69% lines |
+| Task 4 | Implement BookService Core CRUD & Duplicate Detection | ✅ Accepted | 1 | 15m | Commit `d752cee` — 39/39 tests, 99.69% lines |
+| Task 5 | Implement Status State Machine, Rating Integrity & DatabaseService | ✅ Accepted | 1 | 15m | 50/50 tests, 99.74% lines |
 
 ## Rejection Log
 

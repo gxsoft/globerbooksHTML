@@ -171,4 +171,140 @@ describe('BookService (Core CRUD & Duplicate Detection)', () => {
       code: 'BOOK_NOT_FOUND',
     });
   });
+
+  describe('Status State Machine (BR-001, DEC-005)', () => {
+    it('transitions unread -> reading -> completed and sets date_completed', async () => {
+      // Arrange
+      const created = await bookService.addBook({ title: 'Dune', author: 'Frank Herbert' });
+
+      // Act
+      const readingBook = await bookService.updateStatus(created.id, { status: 'reading' });
+      const completedBook = await bookService.updateStatus(created.id, { status: 'completed' });
+
+      // Assert
+      expect(readingBook.status).toBe('reading');
+      expect(readingBook.date_completed).toBeNull();
+      expect(completedBook.status).toBe('completed');
+      expect(Number.isNaN(Date.parse(completedBook.date_completed))).toBe(false);
+    });
+
+    it('keeps rating and date_completed unchanged on idempotent completed -> completed update', async () => {
+      // Arrange
+      const created = await bookService.addBook({
+        title: 'Foundation',
+        author: 'Isaac Asimov',
+        status: 'completed',
+      });
+      const rated = await bookService.updateRating(created.id, { rating: 5 });
+
+      // Act
+      const untouched = await bookService.updateStatus(created.id, { status: 'completed' });
+
+      // Assert
+      expect(untouched.status).toBe('completed');
+      expect(untouched.rating).toBe(5);
+      expect(untouched.date_completed).toBe(rated.date_completed);
+    });
+
+    it('rejects completed -> reading transition with 400 INVALID_STATUS_TRANSITION', async () => {
+      // Arrange
+      const created = await bookService.addBook({
+        title: 'The Left Hand of Darkness',
+        author: 'Ursula K. Le Guin',
+        status: 'completed',
+      });
+
+      // Act & Assert
+      await expect(
+        bookService.updateStatus(created.id, { status: 'reading' }),
+      ).rejects.toMatchObject({ status: 400, code: 'INVALID_STATUS_TRANSITION' });
+    });
+
+    it('requires confirm: true for completed -> unread and clears rating and date_completed', async () => {
+      // Arrange
+      const created = await bookService.addBook({
+        title: 'Guardians of Time',
+        author: 'Poul Anderson',
+        status: 'completed',
+      });
+      await bookService.updateRating(created.id, { rating: 4 });
+
+      // Act & Assert — rejected without confirmation
+      await expect(
+        bookService.updateStatus(created.id, { status: 'unread' }),
+      ).rejects.toMatchObject({ status: 409, code: 'CONFIRMATION_REQUIRED' });
+
+      // Act — confirmed reset
+      const resetBook = await bookService.updateStatus(created.id, {
+        status: 'unread',
+        confirm: true,
+      });
+
+      // Assert
+      expect(resetBook.status).toBe('unread');
+      expect(resetBook.rating).toBeNull();
+      expect(resetBook.date_completed).toBeNull();
+    });
+
+    it('rejects invalid status payloads and missing book IDs on updateStatus', async () => {
+      // Arrange & Act & Assert
+      await expect(bookService.updateStatus('any', null)).rejects.toMatchObject({
+        status: 400,
+        code: 'VALIDATION_ERROR',
+      });
+      await expect(
+        bookService.updateStatus('missing', { status: 'reading' }),
+      ).rejects.toMatchObject({ status: 404, code: 'BOOK_NOT_FOUND' });
+    });
+  });
+
+  describe('Rating Integrity (BR-002, DEC-002)', () => {
+    it('rejects rating assignment on unread or reading books with RATING_NOT_ALLOWED', async () => {
+      // Arrange
+      const unreadBook = await bookService.addBook({ title: 'I, Robot', author: 'Isaac Asimov' });
+      const readingBook = await bookService.addBook({
+        title: 'Childhoods End',
+        author: 'Arthur C. Clarke',
+        status: 'reading',
+      });
+
+      // Act & Assert
+      await expect(
+        bookService.updateRating(unreadBook.id, { rating: 5 }),
+      ).rejects.toMatchObject({ status: 400, code: 'RATING_NOT_ALLOWED' });
+      await expect(
+        bookService.updateRating(readingBook.id, { rating: 3 }),
+      ).rejects.toMatchObject({ status: 400, code: 'RATING_NOT_ALLOWED' });
+    });
+
+    it('assigns, edits, and clears ratings on completed books and rejects invalid values', async () => {
+      // Arrange
+      const completedBook = await bookService.addBook({
+        title: 'Fahrenheit 451',
+        author: 'Ray Bradbury',
+        status: 'completed',
+      });
+
+      // Act
+      const ratedFour = await bookService.updateRating(completedBook.id, { rating: 4 });
+      const ratedFive = await bookService.updateRating(completedBook.id, { rating: 5 });
+      const cleared = await bookService.updateRating(completedBook.id, { rating: null });
+
+      // Assert
+      expect(ratedFour.rating).toBe(4);
+      expect(ratedFive.rating).toBe(5);
+      expect(cleared.rating).toBeNull();
+      await expect(bookService.updateRating(completedBook.id, { rating: 6 })).rejects.toMatchObject(
+        { status: 400, code: 'INVALID_RATING' },
+      );
+      await expect(bookService.updateRating(completedBook.id, {})).rejects.toMatchObject({
+        status: 400,
+        code: 'INVALID_RATING',
+      });
+      await expect(bookService.updateRating('missing-id', { rating: 5 })).rejects.toMatchObject({
+        status: 404,
+        code: 'BOOK_NOT_FOUND',
+      });
+    });
+  });
 });
