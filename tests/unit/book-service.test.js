@@ -13,24 +13,34 @@ describe('BookService (Core CRUD & Duplicate Detection)', () => {
     bookService = new BookService({ store });
   });
 
-  it('adds a valid book with deterministic slug ID and default unread status', async () => {
+  it('adds a valid book with deterministic slug ID, links author_id, and auto-creates author with optional photo', async () => {
     // Arrange
     const payload = {
       title: 'Foundation',
       author: 'Isaac Asimov',
       genre: 'Science Fiction',
       cover_url: 'https://covers.openlibrary.org/b/isbn/9780553293357-M.jpg',
+      author_photo_url: 'https://covers.openlibrary.org/a/olid/OL34221A-M.jpg?default=false',
+      author_openlibrary_key: 'OL34221A',
     };
 
     // Act
     const created = await bookService.addBook(payload);
+    const linkedAuthor = await store.findAuthorById('isaac-asimov');
 
     // Assert
     expect(created.id).toBe('isaac-asimov--foundation');
+    expect(created.author_id).toBe('isaac-asimov');
     expect(created.status).toBe('unread');
     expect(created.rating).toBeNull();
     expect(created.date_completed).toBeNull();
     expect(Number.isNaN(Date.parse(created.date_added))).toBe(false);
+    expect(linkedAuthor).toMatchObject({
+      id: 'isaac-asimov',
+      name: 'Isaac Asimov',
+      openlibrary_key: 'OL34221A',
+      photo_url: 'https://covers.openlibrary.org/a/olid/OL34221A-M.jpg?default=false',
+    });
   });
 
   it('sets date_completed automatically when a book is created with status completed', async () => {
@@ -56,16 +66,8 @@ describe('BookService (Core CRUD & Duplicate Detection)', () => {
     ).rejects.toMatchObject({ status: 409, code: 'DUPLICATE_BOOK' });
 
     // Act — explicit force: true override for alternate editions
-    const secondEdition = await bookService.addBook({
-      title: 'Foundation',
-      author: 'Isaac Asimov',
-      force: true,
-    });
-    const thirdEdition = await bookService.addBook({
-      title: 'Foundation',
-      author: 'Isaac Asimov',
-      force: true,
-    });
+    const secondEdition = await bookService.addBook({ title: 'Foundation', author: 'Isaac Asimov', force: true });
+    const thirdEdition = await bookService.addBook({ title: 'Foundation', author: 'Isaac Asimov', force: true });
 
     // Assert
     expect(secondEdition.id).toBe('isaac-asimov--foundation-2');
@@ -88,26 +90,14 @@ describe('BookService (Core CRUD & Duplicate Detection)', () => {
     // Arrange
     await store.replaceAll([
       {
-        id: 'isaac-asimov--foundation',
-        title: 'Foundation',
-        author: 'Isaac Asimov',
-        genre: 'Science Fiction',
-        status: 'completed',
-        rating: 5,
-        cover_url: null,
-        date_added: '2026-12-28T10:00:00.000Z',
-        date_completed: '2026-12-28T12:00:00.000Z',
+        id: 'isaac-asimov--foundation', author_id: 'isaac-asimov', title: 'Foundation', author: 'Isaac Asimov',
+        genre: 'Science Fiction', status: 'completed', rating: 5, cover_url: null,
+        date_added: '2026-12-28T10:00:00.000Z', date_completed: '2026-12-28T12:00:00.000Z',
       },
       {
-        id: 'jorge-luis-borges--ficciones',
-        title: 'Ficciones',
-        author: 'Jorge Luis Borges',
-        genre: 'Argentine Literature',
-        status: 'reading',
-        rating: null,
-        cover_url: null,
-        date_added: '2026-12-30T10:00:00.000Z',
-        date_completed: null,
+        id: 'jorge-luis-borges--ficciones', author_id: 'jorge-luis-borges', title: 'Ficciones', author: 'Jorge Luis Borges',
+        genre: 'Argentine Literature', status: 'reading', rating: null, cover_url: null,
+        date_added: '2026-12-30T10:00:00.000Z', date_completed: null,
       },
     ]);
 
@@ -134,22 +124,25 @@ describe('BookService (Core CRUD & Duplicate Detection)', () => {
     });
   });
 
-  it('updates editable metadata preserving immutable id and rejects collisions or missing IDs', async () => {
+  it('updates editable metadata preserving immutable id, syncs new author_id, and rejects collisions or missing IDs', async () => {
     // Arrange
     const first = await bookService.addBook({ title: 'Foundation', author: 'Isaac Asimov' });
     await bookService.addBook({ title: 'I, Robot', author: 'Isaac Asimov' });
 
     // Act
     const updated = await bookService.updateBook(first.id, {
+      author: 'I. Asimov',
       cover_url: 'https://covers.openlibrary.org/b/isbn/9780553293357-M.jpg',
       genre: 'Science Fiction',
     });
 
     // Assert
     expect(updated.id).toBe('isaac-asimov--foundation');
+    expect(updated.author_id).toBe('i-asimov');
+    expect(await store.findAuthorById('i-asimov')).not.toBeNull();
     expect(updated.cover_url).toBe('https://covers.openlibrary.org/b/isbn/9780553293357-M.jpg');
     await expect(
-      bookService.updateBook(first.id, { title: 'I, Robot' }),
+      bookService.updateBook(first.id, { title: 'I, Robot', author: 'Isaac Asimov' }),
     ).rejects.toMatchObject({ status: 409, code: 'DUPLICATE_BOOK' });
     await expect(
       bookService.updateBook('missing-book', { title: 'Test' }),
@@ -190,11 +183,7 @@ describe('BookService (Core CRUD & Duplicate Detection)', () => {
 
     it('keeps rating and date_completed unchanged on idempotent completed -> completed update', async () => {
       // Arrange
-      const created = await bookService.addBook({
-        title: 'Foundation',
-        author: 'Isaac Asimov',
-        status: 'completed',
-      });
+      const created = await bookService.addBook({ title: 'Foundation', author: 'Isaac Asimov', status: 'completed' });
       const rated = await bookService.updateRating(created.id, { rating: 5 });
 
       // Act
@@ -208,37 +197,22 @@ describe('BookService (Core CRUD & Duplicate Detection)', () => {
 
     it('rejects completed -> reading transition with 400 INVALID_STATUS_TRANSITION', async () => {
       // Arrange
-      const created = await bookService.addBook({
-        title: 'The Left Hand of Darkness',
-        author: 'Ursula K. Le Guin',
-        status: 'completed',
-      });
+      const created = await bookService.addBook({ title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', status: 'completed' });
 
       // Act & Assert
-      await expect(
-        bookService.updateStatus(created.id, { status: 'reading' }),
-      ).rejects.toMatchObject({ status: 400, code: 'INVALID_STATUS_TRANSITION' });
+      await expect(bookService.updateStatus(created.id, { status: 'reading' })).rejects.toMatchObject({ status: 400, code: 'INVALID_STATUS_TRANSITION' });
     });
 
     it('requires confirm: true for completed -> unread and clears rating and date_completed', async () => {
       // Arrange
-      const created = await bookService.addBook({
-        title: 'Guardians of Time',
-        author: 'Poul Anderson',
-        status: 'completed',
-      });
+      const created = await bookService.addBook({ title: 'Guardians of Time', author: 'Poul Anderson', status: 'completed' });
       await bookService.updateRating(created.id, { rating: 4 });
 
       // Act & Assert — rejected without confirmation
-      await expect(
-        bookService.updateStatus(created.id, { status: 'unread' }),
-      ).rejects.toMatchObject({ status: 409, code: 'CONFIRMATION_REQUIRED' });
+      await expect(bookService.updateStatus(created.id, { status: 'unread' })).rejects.toMatchObject({ status: 409, code: 'CONFIRMATION_REQUIRED' });
 
       // Act — confirmed reset
-      const resetBook = await bookService.updateStatus(created.id, {
-        status: 'unread',
-        confirm: true,
-      });
+      const resetBook = await bookService.updateStatus(created.id, { status: 'unread', confirm: true });
 
       // Assert
       expect(resetBook.status).toBe('unread');

@@ -16,12 +16,24 @@ describe('DatabaseService (Export, Append-Only Import & Reset)', () => {
     date_completed: null,
   };
 
+  const seedAuthor = {
+    id: 'isaac-asimov',
+    name: 'Isaac Asimov',
+    openlibrary_key: 'OL34221A',
+    photo_url: 'https://covers.openlibrary.org/a/olid/OL34221A-M.jpg?default=false',
+    date_added: '2026-12-30T00:00:00.000Z',
+  };
+
   let store;
   let databaseService;
 
   beforeEach(() => {
     const adapter = new SafeStorageAdapter(null);
-    store = new JsonDocumentStore({ storageAdapter: adapter, seedBooks: [seedBook] });
+    store = new JsonDocumentStore({
+      storageAdapter: adapter,
+      seedBooks: [seedBook],
+      seedAuthors: [seedAuthor],
+    });
     databaseService = new DatabaseService({ store });
   });
 
@@ -38,10 +50,10 @@ describe('DatabaseService (Export, Append-Only Import & Reset)', () => {
     expect(databaseService.getProfile()).toBe('TEST');
   });
 
-  it('imports strictly new books while skipping ID collisions, duplicate title+author, and intra-file duplicates', async () => {
+  it('imports strictly new books and authors while skipping collisions and auto-deriving missing authors', async () => {
     // Arrange
     const payload = JSON.stringify({
-      schemaVersion: '1.0',
+      schemaVersion: '1.1',
       collections: {
         books: [
           { id: 'isaac-asimov--foundation', title: 'Different Title', author: 'Someone' },
@@ -49,6 +61,16 @@ describe('DatabaseService (Export, Append-Only Import & Reset)', () => {
           { title: 'Ficciones', author: 'Jorge Luis Borges', status: 'completed', rating: 5 },
           { title: 'ficciones', author: 'JORGE LUIS BORGES', status: 'unread' },
           { title: 'The Aleph', author: 'Jorge Luis Borges', status: 'reading' },
+          { title: 'Dune', author: 'Frank Herbert', status: 'unread' },
+        ],
+        authors: [
+          { id: 'isaac-asimov', name: 'Isaac Asimov', photo_url: null },
+          {
+            id: 'jorge-luis-borges',
+            name: 'Jorge Luis Borges',
+            openlibrary_key: 'OL19352A',
+            photo_url: 'https://covers.openlibrary.org/a/olid/OL19352A-M.jpg?default=false',
+          },
         ],
       },
     });
@@ -56,15 +78,27 @@ describe('DatabaseService (Export, Append-Only Import & Reset)', () => {
     // Act
     const result = await databaseService.importDatabase(payload);
     const booksAfter = await store.findAll();
+    const authorsAfter = await store.findAllAuthors();
 
     // Assert
     expect(result).toEqual({
-      importedCount: 2,
+      importedCount: 3,
       skippedCount: 3,
-      total: 3,
+      importedAuthorsCount: 2,
+      total: 4,
       message: 'Database imported successfully',
     });
-    expect(booksAfter.map((book) => book.title)).toEqual(['Foundation', 'Ficciones', 'The Aleph']);
+    expect(booksAfter.map((book) => book.title)).toEqual([
+      'Foundation',
+      'Ficciones',
+      'The Aleph',
+      'Dune',
+    ]);
+    expect(authorsAfter.map((author) => author.id)).toEqual([
+      'isaac-asimov',
+      'jorge-luis-borges',
+      'frank-herbert',
+    ]);
   });
 
   it('enforces the 250-book cap on import and leaves store unchanged on failure', async () => {
@@ -105,12 +139,14 @@ describe('DatabaseService (Export, Append-Only Import & Reset)', () => {
     expect(cleared).toEqual({
       profile: 'DEMO',
       total: 0,
+      authorsTotal: 0,
       message: 'Profile storage reset successfully',
     });
     expect(afterClear).toHaveLength(0);
     expect(seeded).toEqual({
       profile: 'DEMO',
       total: 1,
+      authorsTotal: 1,
       message: 'Profile storage reset successfully',
     });
     expect(afterSeed).toHaveLength(1);

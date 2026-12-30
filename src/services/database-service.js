@@ -1,15 +1,16 @@
 import { ValidationError } from '../errors/app-error.js';
+import { generateAuthorId, normalizeAuthorKey } from '../validators/author-validator.js';
 import { MAX_BOOKS, normalizeBookKey } from '../validators/book-validator.js';
 import { validateSnapshotPayload } from '../validators/snapshot-validator.js';
 
 /**
- * Domain service managing NoSQL JSON database export, append-only import, and profile resets.
+ * Domain service managing NoSQL JSON database export, append-only import (books + authors), and profile resets.
  */
 export class DatabaseService {
   /**
    * Create a DatabaseService with an injected document store.
    * @param {object} dependencies - Service dependencies.
-   * @param {import('../repositories/json-document-store.js').JsonDocumentStore} dependencies.store - Book repository.
+   * @param {import('../repositories/json-document-store.js').JsonDocumentStore} dependencies.store
    * @param {number} [dependencies.maxBooks=250] - MVP capacity limit.
    */
   constructor({ store, maxBooks = MAX_BOOKS }) {
@@ -35,7 +36,7 @@ export class DatabaseService {
   }
 
   /**
-   * Export the complete NoSQL JSON database snapshot for the active profile.
+   * Export the complete NoSQL JSON database snapshot (`books` + `authors`) for the active profile.
    * @returns {Promise<object>} Snapshot payload with exportedAt timestamp.
    */
   async exportDatabase() {
@@ -43,14 +44,57 @@ export class DatabaseService {
   }
 
   /**
-   * Append strictly new validated books from a JSON snapshot, skipping ID and (title+author) collisions (DEC-006).
-   * Enforces atomic no-mutation on invalid payloads or when resulting count exceeds MAX_BOOKS (BR-004).
+   * Merge incoming authors and auto-derive any missing authors referenced by newly imported books.
+   * @param {Array<object>} existingAuthors - Existing authors in store.
+   * @param {Array<object>} incomingAuthors - Validated authors from import snapshot.
+   * @param {Array<object>} newBooks - Strictly new books accepted for import.
+   * @returns {Array<object>} Strictly new author documents to append.
+   */
+  collectNewAuthors(existingAuthors, incomingAuthors, newBooks) {
+    const existingIds = new Set(existingAuthors.map((author) => author.id));
+    const existingKeys = new Set(existingAuthors.map((author) => normalizeAuthorKey(author.name)));
+    const newAuthors = [];
+
+    for (const candidate of incomingAuthors) {
+      const candidateKey = normalizeAuthorKey(candidate.name);
+      if (existingIds.has(candidate.id) || existingKeys.has(candidateKey)) {
+        continue;
+      }
+      existingIds.add(candidate.id);
+      existingKeys.add(candidateKey);
+      newAuthors.push(candidate);
+    }
+
+    const nowIso = new Date().toISOString();
+    for (const book of newBooks) {
+      const authorKey = normalizeAuthorKey(book.author);
+      const authorId = book.author_id || generateAuthorId(book.author);
+      if (existingIds.has(authorId) || existingKeys.has(authorKey)) {
+        continue;
+      }
+      existingIds.add(authorId);
+      existingKeys.add(authorKey);
+      newAuthors.push({
+        id: authorId,
+        name: book.author,
+        openlibrary_key: null,
+        photo_url: null,
+        date_added: nowIso,
+      });
+    }
+    return newAuthors;
+  }
+
+  /**
+   * Append strictly new validated books and authors from a JSON snapshot, skipping collisions (DEC-006, DEC-011).
+   * Enforces atomic no-mutation on invalid payloads or when resulting book count exceeds MAX_BOOKS (BR-004).
    * @param {string|object} rawPayload - Raw JSON string or parsed snapshot object.
-   * @returns {Promise<{importedCount: number, skippedCount: number, total: number, message: string}>}
+   * @returns {Promise<{importedCount: number, skippedCount: number, importedAuthorsCount: number, total: number, message: string}>}
    */
   async importDatabase(rawPayload) {
-    const { books: incomingBooks } = validateSnapshotPayload(rawPayload);
+    const { books: incomingBooks, authors: incomingAuthors } = validateSnapshotPayload(rawPayload);
     const existingBooks = await this.store.findAll();
+    const existingAuthors = await this.store.findAllAuthors();
 
     const existingIds = new Set(existingBooks.map((book) => book.id));
     const existingKeys = new Set(
@@ -79,10 +123,16 @@ export class DatabaseService {
       );
     }
 
-    await this.store.replaceAll([...existingBooks, ...newBooks]);
+    const newAuthors = this.collectNewAuthors(existingAuthors, incomingAuthors, newBooks);
+    await this.store.replaceCollections(
+      [...existingBooks, ...newBooks],
+      [...existingAuthors, ...newAuthors],
+    );
+
     return {
       importedCount: newBooks.length,
       skippedCount,
+      importedAuthorsCount: newAuthors.length,
       total: totalAfterImport,
       message: 'Database imported successfully',
     };
@@ -91,7 +141,7 @@ export class DatabaseService {
   /**
    * Reset the active profile either to an empty store ("clear") or the starter catalog ("seed").
    * @param {object} input - Reset options ({ mode: 'clear' | 'seed' }).
-   * @returns {Promise<{profile: string, total: number, message: string}>}
+   * @returns {Promise<{profile: string, total: number, authorsTotal: number, message: string}>}
    */
   async resetProfile(input) {
     const mode = input && typeof input === 'object' ? input.mode : null;
@@ -105,13 +155,16 @@ export class DatabaseService {
       return {
         profile: this.store.getProfile(),
         total: 0,
+        authorsTotal: 0,
         message: 'Profile storage reset successfully',
       };
     }
-    const restored = await this.store.restoreSeed();
+    const restoredBooks = await this.store.restoreSeed();
+    const restoredAuthors = await this.store.findAllAuthors();
     return {
       profile: this.store.getProfile(),
-      total: restored.length,
+      total: restoredBooks.length,
+      authorsTotal: restoredAuthors.length,
       message: 'Profile storage reset successfully',
     };
   }

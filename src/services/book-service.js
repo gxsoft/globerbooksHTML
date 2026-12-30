@@ -8,19 +8,22 @@ import {
   validateRating,
   validateStatus,
 } from '../validators/book-validator.js';
+import { AuthorService } from './author-service.js';
 
 /**
- * Domain service encapsulating core Book CRUD operations and duplicate detection rules.
+ * Domain service encapsulating core Book CRUD operations, author linking, and duplicate detection rules.
  */
 export class BookService {
   /**
-   * Create a BookService with an injected repository store.
+   * Create a BookService with an injected repository store and optional AuthorService.
    * @param {object} dependencies - Service dependencies.
    * @param {import('../repositories/json-document-store.js').JsonDocumentStore} dependencies.store - Book repository.
+   * @param {AuthorService} [dependencies.authorService] - Author domain service for auto-linking authors.
    * @param {number} [dependencies.maxBooks=250] - MVP capacity limit.
    */
-  constructor({ store, maxBooks = MAX_BOOKS }) {
+  constructor({ store, authorService = new AuthorService({ store }), maxBooks = MAX_BOOKS }) {
     this.store = store;
+    this.authorService = authorService;
     this.maxBooks = maxBooks;
   }
 
@@ -75,11 +78,18 @@ export class BookService {
       });
     }
 
+    const linkedAuthor = await this.authorService.ensureAuthor({
+      name: validated.author,
+      photo_url: input?.author_photo_url ?? null,
+      openlibrary_key: input?.author_openlibrary_key ?? null,
+    });
+
     const nowIso = new Date().toISOString();
     const bookDoc = {
-      id: this.resolveUniqueBookId(existingBooks, validated.author, validated.title),
+      id: this.resolveUniqueBookId(existingBooks, linkedAuthor.name, validated.title),
+      author_id: linkedAuthor.id,
       title: validated.title,
-      author: validated.author,
+      author: linkedAuthor.name,
       status: validated.status,
       rating: null,
       cover_url: validated.cover_url,
@@ -169,6 +179,16 @@ export class BookService {
         'DUPLICATE_BOOK',
         { existingBook: { id: collision.id, title: collision.title, author: collision.author } },
       );
+    }
+
+    if (updates.author) {
+      const linkedAuthor = await this.authorService.ensureAuthor({
+        name: updates.author,
+        photo_url: input?.author_photo_url ?? null,
+        openlibrary_key: input?.author_openlibrary_key ?? null,
+      });
+      updates.author = linkedAuthor.name;
+      updates.author_id = linkedAuthor.id;
     }
 
     return this.store.updateOne(id, updates);
