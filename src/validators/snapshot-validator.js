@@ -1,5 +1,11 @@
 import { ValidationError } from '../errors/app-error.js';
 import {
+  generateAuthorId,
+  validateAuthorName,
+  validateOpenLibraryKey,
+  validatePhotoUrl,
+} from './author-validator.js';
+import {
   generateBookId,
   validateAuthor,
   validateCoverUrl,
@@ -18,6 +24,7 @@ const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 /** Whitelisted fields permitted on an imported Book document. */
 const ALLOWED_BOOK_FIELDS = new Set([
   'id',
+  'author_id',
   'title',
   'author',
   'status',
@@ -26,6 +33,15 @@ const ALLOWED_BOOK_FIELDS = new Set([
   'genre',
   'date_added',
   'date_completed',
+]);
+
+/** Whitelisted fields permitted on an imported Author document. */
+const ALLOWED_AUTHOR_FIELDS = new Set([
+  'id',
+  'name',
+  'openlibrary_key',
+  'photo_url',
+  'date_added',
 ]);
 
 /**
@@ -128,8 +144,13 @@ function sanitizeImportedBook(rawBook, index) {
       typeof cleanRecord.id === 'string' && cleanRecord.id.trim().length > 0
         ? cleanRecord.id.trim()
         : generateBookId(author, title);
+    const authorId =
+      typeof cleanRecord.author_id === 'string' && cleanRecord.author_id.trim().length > 0
+        ? cleanRecord.author_id.trim()
+        : generateAuthorId(author);
     return {
       id: rawId,
+      author_id: authorId,
       title,
       author,
       status,
@@ -151,10 +172,53 @@ function sanitizeImportedBook(rawBook, index) {
 }
 
 /**
+ * Whitelist and validate a single author record inside an import snapshot.
+ * @param {unknown} rawAuthor - Raw author record from JSON import.
+ * @param {number} index - Zero-based index for error reporting.
+ * @returns {object} Clean, validated Author document.
+ */
+function sanitizeImportedAuthor(rawAuthor, index) {
+  if (!rawAuthor || typeof rawAuthor !== 'object' || Array.isArray(rawAuthor)) {
+    throw new ValidationError(`Author at index ${index} must be an object`, 'INVALID_JSON_IMPORT');
+  }
+  const cleanRecord = {};
+  for (const key of Object.keys(rawAuthor)) {
+    if (ALLOWED_AUTHOR_FIELDS.has(key)) {
+      cleanRecord[key] = rawAuthor[key];
+    }
+  }
+  try {
+    const name = validateAuthorName(cleanRecord.name);
+    const openlibraryKey = validateOpenLibraryKey(cleanRecord.openlibrary_key);
+    const photoUrl = validatePhotoUrl(cleanRecord.photo_url);
+    const dateAdded = validateIsoTimestamp(cleanRecord.date_added, new Date().toISOString(), false);
+    const rawId =
+      typeof cleanRecord.id === 'string' && cleanRecord.id.trim().length > 0
+        ? cleanRecord.id.trim()
+        : generateAuthorId(name);
+    return {
+      id: rawId,
+      name,
+      openlibrary_key: openlibraryKey,
+      photo_url: photoUrl,
+      date_added: dateAdded,
+    };
+  } catch (error) {
+    if (error instanceof ValidationError && error.code === 'INVALID_JSON_IMPORT') {
+      throw error;
+    }
+    throw new ValidationError(
+      `Invalid author record at index ${index}: ${error.message}`,
+      'INVALID_JSON_IMPORT',
+    );
+  }
+}
+
+/**
  * Parse and strictly validate a JSON database snapshot for import (BR-004).
  * Accepts either a raw JSON string or a pre-parsed snapshot object.
  * @param {string|object} rawInput - Raw JSON string or object snapshot.
- * @returns {{books: Array<object>}} Validated array of clean book documents.
+ * @returns {{books: Array<object>, authors: Array<object>}} Validated book & author documents.
  */
 export function validateSnapshotPayload(rawInput) {
   let parsed;
@@ -178,6 +242,16 @@ export function validateSnapshotPayload(rawInput) {
       'INVALID_JSON_IMPORT',
     );
   }
+  const rawAuthors = parsed.collections?.authors;
+  if (rawAuthors !== undefined && !Array.isArray(rawAuthors)) {
+    throw new ValidationError(
+      'collections.authors must be an array when provided',
+      'INVALID_JSON_IMPORT',
+    );
+  }
   const sanitizedBooks = booksList.map((book, index) => sanitizeImportedBook(book, index));
-  return { books: sanitizedBooks };
+  const sanitizedAuthors = (rawAuthors ?? []).map((author, index) =>
+    sanitizeImportedAuthor(author, index),
+  );
+  return { books: sanitizedBooks, authors: sanitizedAuthors };
 }

@@ -165,7 +165,7 @@ describe('JsonDocumentStore', () => {
     const afterCorruption = await store.findAll();
 
     // Assert
-    expect(exported.schemaVersion).toBe('1.0');
+    expect(exported.schemaVersion).toBe('1.1');
     expect(exported.profile).toBe('DEMO');
     expect(exported.collections.books).toHaveLength(1);
     expect(Number.isNaN(Date.parse(exported.exportedAt))).toBe(false);

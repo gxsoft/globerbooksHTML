@@ -39,6 +39,7 @@ describe('snapshot-validator', () => {
     expect(result.books).toHaveLength(2);
     expect(result.books[0]).toEqual({
       id: 'isaac-asimov--foundation',
+      author_id: 'isaac-asimov',
       title: 'Foundation',
       author: 'Isaac Asimov',
       status: 'completed',

@@ -31,7 +31,7 @@ describe('DatabaseService (Export, Append-Only Import & Reset)', () => {
     const switched = databaseService.setProfile('TEST');
 
     // Assert
-    expect(exported.schemaVersion).toBe('1.0');
+    expect(exported.schemaVersion).toBe('1.1');
     expect(exported.profile).toBe('DEMO');
     expect(exported.collections.books).toHaveLength(1);
     expect(switched).toBe('TEST');
