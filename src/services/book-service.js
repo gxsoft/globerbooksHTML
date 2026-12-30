@@ -1,0 +1,188 @@
+import { ConflictError, NotFoundError, ValidationError } from '../errors/app-error.js';
+import {
+  MAX_BOOKS,
+  generateBookId,
+  normalizeBookKey,
+  validateBookUpdateInput,
+  validateNewBookInput,
+  validateStatus,
+} from '../validators/book-validator.js';
+
+/**
+ * Domain service encapsulating core Book CRUD operations and duplicate detection rules.
+ */
+export class BookService {
+  /**
+   * Create a BookService with an injected repository store.
+   * @param {object} dependencies - Service dependencies.
+   * @param {import('../repositories/json-document-store.js').JsonDocumentStore} dependencies.store - Book repository.
+   * @param {number} [dependencies.maxBooks=250] - MVP capacity limit.
+   */
+  constructor({ store, maxBooks = MAX_BOOKS }) {
+    this.store = store;
+    this.maxBooks = maxBooks;
+  }
+
+  /**
+   * Generate a unique deterministic slug ID, appending -2, -3, etc. if base ID exists (DEC-006).
+   * @param {Array<object>} existingBooks - Current books in the active profile.
+   * @param {string} author - Book author.
+   * @param {string} title - Book title.
+   * @returns {string} Unique book slug ID.
+   */
+  resolveUniqueBookId(existingBooks, author, title) {
+    const baseId = generateBookId(author, title);
+    const existingIds = new Set(existingBooks.map((book) => book.id));
+    if (!existingIds.has(baseId)) {
+      return baseId;
+    }
+    let suffix = 2;
+    while (existingIds.has(`${baseId}-${suffix}`)) {
+      suffix += 1;
+    }
+    return `${baseId}-${suffix}`;
+  }
+
+  /**
+   * Add a new book while enforcing validation, 250-book MVP capacity, and duplicate detection (US-001, BR-003).
+   * @param {object} input - Raw book creation payload.
+   * @returns {Promise<object>} Newly created Book document.
+   */
+  async addBook(input) {
+    const validated = validateNewBookInput(input);
+    const existingBooks = await this.store.findAll();
+
+    if (existingBooks.length >= this.maxBooks) {
+      throw new ValidationError(
+        `MVP library limit of ${this.maxBooks} books reached`,
+        'STORAGE_LIMIT_EXCEEDED',
+      );
+    }
+
+    const candidateKey = normalizeBookKey(validated.author, validated.title);
+    const duplicate = existingBooks.find(
+      (book) => normalizeBookKey(book.author, book.title) === candidateKey,
+    );
+    if (duplicate && !validated.force) {
+      throw new ConflictError('This book may already exist. Add anyway?', 'DUPLICATE_BOOK', {
+        existingBook: {
+          id: duplicate.id,
+          title: duplicate.title,
+          author: duplicate.author,
+          status: duplicate.status,
+        },
+      });
+    }
+
+    const nowIso = new Date().toISOString();
+    const bookDoc = {
+      id: this.resolveUniqueBookId(existingBooks, validated.author, validated.title),
+      title: validated.title,
+      author: validated.author,
+      status: validated.status,
+      rating: null,
+      cover_url: validated.cover_url,
+      genre: validated.genre,
+      date_added: nowIso,
+      date_completed: validated.status === 'completed' ? nowIso : null,
+    };
+    return this.store.insertOne(bookDoc);
+  }
+
+  /**
+   * List books with optional status, genre, and search filters sorted by date_added descending (US-002).
+   * @param {object} [filters={}] - Optional query filters.
+   * @param {string} [filters.status] - Status filter (unread | reading | completed).
+   * @param {string} [filters.genre] - Case-insensitive exact genre filter.
+   * @param {string} [filters.search] - Case-insensitive substring search across title and author.
+   * @returns {Promise<{books: Array<object>, total: number, maxBooks: number, profile: string}>}
+   */
+  async listBooks(filters = {}) {
+    const statusFilter =
+      filters.status !== undefined && filters.status !== ''
+        ? validateStatus(filters.status, false)
+        : null;
+    const genreFilter =
+      typeof filters.genre === 'string' && filters.genre.trim().length > 0
+        ? filters.genre.trim().toLowerCase()
+        : null;
+    const searchFilter =
+      typeof filters.search === 'string' && filters.search.trim().length > 0
+        ? filters.search.trim().toLowerCase()
+        : null;
+
+    const allBooks = await this.store.findAll();
+    const filtered = allBooks.filter((book) => {
+      if (statusFilter && book.status !== statusFilter) {
+        return false;
+      }
+      if (genreFilter && String(book.genre ?? '').toLowerCase() !== genreFilter) {
+        return false;
+      }
+      if (searchFilter) {
+        const haystack = `${book.title} ${book.author}`.toLowerCase();
+        if (!haystack.includes(searchFilter)) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    filtered.sort((firstBook, secondBook) => {
+      const timeDiff = Date.parse(secondBook.date_added) - Date.parse(firstBook.date_added);
+      return timeDiff !== 0 ? timeDiff : firstBook.title.localeCompare(secondBook.title);
+    });
+
+    return {
+      books: filtered,
+      total: filtered.length,
+      maxBooks: this.maxBooks,
+      profile: this.store.getProfile(),
+    };
+  }
+
+  /**
+   * Update editable metadata (title, author, genre, cover_url) while keeping id immutable.
+   * @param {string} id - Existing book slug ID.
+   * @param {object} input - Partial metadata update payload.
+   * @returns {Promise<object>} Updated Book document.
+   */
+  async updateBook(id, input) {
+    const updates = validateBookUpdateInput(input);
+    const existingBook = await this.store.findById(id);
+    if (!existingBook) {
+      throw new NotFoundError(`Book "${id}" not found`, 'BOOK_NOT_FOUND');
+    }
+
+    const nextTitle = updates.title ?? existingBook.title;
+    const nextAuthor = updates.author ?? existingBook.author;
+    const nextKey = normalizeBookKey(nextAuthor, nextTitle);
+
+    const allBooks = await this.store.findAll();
+    const collision = allBooks.find(
+      (book) => book.id !== id && normalizeBookKey(book.author, book.title) === nextKey,
+    );
+    if (collision) {
+      throw new ConflictError(
+        'Another book with the same title and author already exists',
+        'DUPLICATE_BOOK',
+        { existingBook: { id: collision.id, title: collision.title, author: collision.author } },
+      );
+    }
+
+    return this.store.updateOne(id, updates);
+  }
+
+  /**
+   * Delete a book by ID from the active profile.
+   * @param {string} id - Existing book slug ID.
+   * @returns {Promise<{id: string, message: string}>} Deletion confirmation payload.
+   */
+  async deleteBook(id) {
+    const deleted = await this.store.deleteOne(id);
+    if (!deleted) {
+      throw new NotFoundError(`Book "${id}" not found`, 'BOOK_NOT_FOUND');
+    }
+    return { id, message: 'Book deleted successfully' };
+  }
+}
