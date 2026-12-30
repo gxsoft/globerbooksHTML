@@ -2,9 +2,9 @@
 
 ## Summary
 
-- **Tasks Completed:** 15 / 16
-- **Current Task:** Task 12 — Build Single-File HTML Assembler, v4.0 Integrity Tests & README.md
-- **Time Spent:** 3h 45m
+- **Tasks Completed:** 16 / 16 (Phase 4 Complete)
+- **Current Task:** Phase 5 — Drift Management & Self-Healing (`drift-exercise.md`)
+- **Time Spent:** 4h 00m
 
 ## Task Log
 
@@ -24,7 +24,8 @@
 | Task 8 | Implement Frontend Pure UI Helpers, Dual Ghost SVGs & 5-Star Yellow Rating Renderer | ✅ Accepted | 1 | 15m | Commit `e80afe7` — 81/81 tests, 99.50% lines |
 | Task 9 | Build Self-Contained v4.0 Stylesheets & Semantic HTML Shell | ✅ Accepted | 1 | 15m | Commit `77af622` — 81/81 tests |
 | Task 10 | Implement Frontend Book & Author Views + Application Controller | ✅ Accepted | 1 | 15m | Commit `e0d846b` — 82/82 tests, 88.63% lines |
-| Task 11 | Implement v4.0 Dual Pop-up System, Sanitized HTML Export & Print Annex | ✅ Accepted | 1 | 15m | 83/83 tests, 84.14% lines |
+| Task 11 | Implement v4.0 Dual Pop-up System, Sanitized HTML Export & Print Annex | ✅ Accepted | 1 | 15m | Commit `5e674f6` — 83/83 tests, 84.14% lines |
+| Task 12 | Build Single-File HTML Assembler, v4.0 Integrity Tests & README.md | ✅ Accepted | 1 | 15m | 84/84 tests, 84.14% lines; `dist/globerbooks.html` (242.6 KB) |
 
 ## Rejection Log
 
