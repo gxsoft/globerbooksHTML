@@ -2,9 +2,9 @@
 
 ## Summary
 
-- **Tasks Completed:** 11 / 16
-- **Current Task:** Task 8 — Implement Frontend Pure UI Helpers, Dual Ghost SVGs & 5-Star Yellow Rating Renderer
-- **Time Spent:** 2h 45m
+- **Tasks Completed:** 12 / 16
+- **Current Task:** Task 9 — Build Self-Contained v4.0 Stylesheets & Semantic HTML Shell
+- **Time Spent:** 3h 00m
 
 ## Task Log
 
@@ -20,7 +20,8 @@
 | Task 6C | Implement AuthorService & OpenLibraryLookupService | ✅ Accepted | 1 | 15m | Commit `f36add6` — 71/71 tests, 99.10% lines |
 | Task 6D | Link BookService & DatabaseService with Authors Collection | ✅ Accepted | 1 | 15m | Commit `daf9a76` — 71/71 tests, 99.13% lines |
 | Task 6E | Wire /api/v1/authors & /api/v1/lookup/* Virtual Routes | ✅ Accepted | 1 | 15m | Commit `eda1509` — 72/72 tests, 99.17% lines |
-| Task 7 | Author APP_META & Open Library 120-Book + 12-Author Starter Catalog | ✅ Accepted | 1 | 15m | 75/75 tests, 99.51% lines; 12 OLIDs + 116/120 OL covers |
+| Task 7 | Author APP_META & Open Library 120-Book + 12-Author Starter Catalog | ✅ Accepted | 1 | 15m | Commit `3df3d26` — 75/75 tests, 99.51% lines |
+| Task 8 | Implement Frontend Pure UI Helpers, Dual Ghost SVGs & 5-Star Yellow Rating Renderer | ✅ Accepted | 1 | 15m | 81/81 tests, 99.50% lines |
 
 ## Rejection Log
 
