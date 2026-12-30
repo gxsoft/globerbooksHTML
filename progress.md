@@ -2,9 +2,9 @@
 
 ## Summary
 
-- **Tasks Completed:** 7 / 16
-- **Current Task:** Task 6C — Implement AuthorService & OpenLibraryLookupService
-- **Time Spent:** 1h 45m
+- **Tasks Completed:** 8 / 16
+- **Current Task:** Task 6D — Link BookService & DatabaseService with Authors Collection
+- **Time Spent:** 2h 00m
 
 ## Task Log
 
@@ -16,7 +16,8 @@
 | Task 4 | Implement BookService Core CRUD & Duplicate Detection | ✅ Accepted | 1 | 15m | Commit `d752cee` — 39/39 tests, 99.69% lines |
 | Task 5 | Implement Status State Machine, Rating Integrity & DatabaseService | ✅ Accepted | 1 | 15m | Commit `f0aa0e7` — 50/50 tests, 99.74% lines |
 | Task 6 | Implement Virtual REST Controllers & Router (/api/v1/*) | ✅ Accepted | 1 | 15m | Commit `ee59ee3` — 54/54 tests, 99.79% lines; Checkpoint 2 green |
-| Task 6B | Implement Author Validator, Multi-Collection JsonDocumentStore & Snapshot Support | ✅ Accepted | 1 | 15m | 63/63 tests, 99.45% lines |
+| Task 6B | Implement Author Validator, Multi-Collection JsonDocumentStore & Snapshot Support | ✅ Accepted | 1 | 15m | Commit `febd8e0` — 63/63 tests, 99.45% lines |
+| Task 6C | Implement AuthorService & OpenLibraryLookupService | ✅ Accepted | 1 | 15m | 71/71 tests, 99.10% lines |
 
 ## Rejection Log
 
