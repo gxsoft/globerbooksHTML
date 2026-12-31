@@ -26,7 +26,8 @@
 | Task 10 | Implement Frontend Book & Author Views + Application Controller | ✅ Accepted | 1 | 15m | Commit `e0d846b` — 82/82 tests, 88.63% lines |
 | Task 11 | Implement v4.0 Dual Pop-up System, Sanitized HTML Export & Print Annex | ✅ Accepted | 1 | 15m | Commit `5e674f6` — 83/83 tests, 84.14% lines |
 | Task 12 | Build Single-File HTML Assembler, v4.0 Integrity Tests & README.md | ✅ Accepted | 1 | 15m | Commit `b32d3b0` — 84/84 tests, 84.14% lines |
-| Release v1.3 | UX Polish, Descriptions/Bios, Dashboard/Header, 3-Icon Status, Bulk Actions & Universal Floating Windows | ✅ Accepted | 2 | 35m | 85/85 tests, 83.98% lines; `dist/globerbooks.html` v1.3 |
+| Release v1.3 | UX Polish, Descriptions/Bios, Dashboard/Header, 3-Icon Status, Bulk Actions & Universal Floating Windows | ✅ Accepted | 2 | 35m | Commit `b0cc33b` — 85/85 tests, 83.98% lines |
+| Release v1.4 | Context-Aware Author Click (Filter in Books, Edit in Authors) | ✅ Accepted | 1 | 10m | 85/85 tests, 83.91% lines; `dist/globerbooks.html` v1.4 |
 
 ## Rejection Log
 
