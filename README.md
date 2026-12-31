@@ -1,5 +1,5 @@
 # GloberBooks — Personal Reading List Tracker
-
+[![Watch the video: from vibe coding to SDD](assets/sdd-video.jpg)](https://gxsoft.github.io/globerbooksHTML/sdd.html)
 > **Live Preview (GitHub Pages):** [https://gxsoft.github.io/globerbooksHTML/](https://gxsoft.github.io/globerbooksHTML/) (direct file: [dist/globerbooks.html](https://gxsoft.github.io/globerbooksHTML/dist/globerbooks.html))
 
 A **100% browser-only, single-file self-contained HTML application** (`dist/globerbooks.html`) built strictly under **Spec-Driven Development (SDD)** with Human-in-the-Loop governance and **Master Interactive HTML Guide v4.0**.
