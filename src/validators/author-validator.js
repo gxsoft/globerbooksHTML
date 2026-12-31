@@ -1,10 +1,12 @@
 import { ValidationError } from '../errors/app-error.js';
-import { slugifySegment } from './book-validator.js';
+import { slugifySegment, validateOptionalText } from './book-validator.js';
 
 /** Field length limits for Author documents (spec.md Section 4). */
 export const MAX_AUTHOR_NAME_LENGTH = 200;
 export const MAX_OPENLIBRARY_KEY_LENGTH = 40;
 export const MAX_PHOTO_URL_LENGTH = 2048;
+export const MAX_LIFESPAN_LENGTH = 40;
+export const MAX_AUTHOR_SUMMARY_LENGTH = 1000;
 
 /**
  * Generate a deterministic slug ID from an author name (DEC-011).
@@ -117,7 +119,7 @@ export function validatePhotoUrl(photoUrl) {
 /**
  * Validate payload for creating a new author (POST /api/v1/authors).
  * @param {unknown} payload - Raw request body.
- * @returns {{name: string, openlibrary_key: string|null, photo_url: string|null}}
+ * @returns {object} Validated author fields.
  */
 export function validateNewAuthorInput(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -127,6 +129,9 @@ export function validateNewAuthorInput(payload) {
     name: validateAuthorName(payload.name),
     openlibrary_key: validateOpenLibraryKey(payload.openlibrary_key),
     photo_url: validatePhotoUrl(payload.photo_url),
+    birth_date: validateOptionalText(payload.birth_date, 'birth_date', MAX_LIFESPAN_LENGTH),
+    death_date: validateOptionalText(payload.death_date, 'death_date', MAX_LIFESPAN_LENGTH),
+    summary: validateOptionalText(payload.summary, 'summary', MAX_AUTHOR_SUMMARY_LENGTH),
   };
 }
 
@@ -140,18 +145,15 @@ export function validateAuthorUpdateInput(payload) {
     throw new ValidationError('Update payload must be a JSON object', 'VALIDATION_ERROR');
   }
   const updates = {};
-  if ('name' in payload) {
-    updates.name = validateAuthorName(payload.name);
-  }
-  if ('openlibrary_key' in payload) {
-    updates.openlibrary_key = validateOpenLibraryKey(payload.openlibrary_key);
-  }
-  if ('photo_url' in payload) {
-    updates.photo_url = validatePhotoUrl(payload.photo_url);
-  }
+  if ('name' in payload) updates.name = validateAuthorName(payload.name);
+  if ('openlibrary_key' in payload) updates.openlibrary_key = validateOpenLibraryKey(payload.openlibrary_key);
+  if ('photo_url' in payload) updates.photo_url = validatePhotoUrl(payload.photo_url);
+  if ('birth_date' in payload) updates.birth_date = validateOptionalText(payload.birth_date, 'birth_date', MAX_LIFESPAN_LENGTH);
+  if ('death_date' in payload) updates.death_date = validateOptionalText(payload.death_date, 'death_date', MAX_LIFESPAN_LENGTH);
+  if ('summary' in payload) updates.summary = validateOptionalText(payload.summary, 'summary', MAX_AUTHOR_SUMMARY_LENGTH);
   if (Object.keys(updates).length === 0) {
     throw new ValidationError(
-      'At least one editable field (name, openlibrary_key, photo_url) must be provided',
+      'At least one editable field (name, openlibrary_key, photo_url, birth_date, death_date, summary) must be provided',
       'VALIDATION_ERROR',
     );
   }

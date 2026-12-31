@@ -131,6 +131,62 @@ export function renderInlineYellowStars(book) {
 }
 
 /**
+ * Render the 3 clickable SVG Status Icon buttons with tooltips (Unread, Reading, Completed — DEC-015).
+ * Replaces the status `<select>` dropdown across Cards, Table rows, and Book Pop-up.
+ * @param {{id: string, title: string, status: string}} book - Book document.
+ * @returns {string} Safe HTML string.
+ */
+export function renderStatusIconBar(book) {
+  const safeId = escHtml(book.id);
+  const safeTitle = escHtml(book.title);
+  const icons = [
+    {
+      status: 'unread',
+      label: 'Unread',
+      svg: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>',
+    },
+    {
+      status: 'reading',
+      label: 'Reading',
+      svg: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>',
+    },
+    {
+      status: 'completed',
+      label: 'Completed',
+      svg: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>',
+    },
+  ];
+  const buttons = icons
+    .map((item) => {
+      const active = book.status === item.status;
+      return (
+        `<button type="button" class="status-icon-btn${active ? ' is-active' : ''}" ` +
+        `data-set-status="${item.status}" data-book-id="${safeId}" ` +
+        `title="${item.label}" aria-label="Mark ${safeTitle} as ${item.label}" ` +
+        `aria-pressed="${active ? 'true' : 'false'}">` +
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.svg}</svg>` +
+        `</button>`
+      );
+    })
+    .join('');
+  return `<div class="status-icon-group" role="group" aria-label="Reading status for ${safeTitle}">${buttons}</div>`;
+}
+
+/**
+ * Format an author lifespan string (e.g., "1920 – 1992" or "1962 – present").
+ * @param {object|null} author - Author document.
+ * @returns {string} Human-readable lifespan label or empty string.
+ */
+export function formatAuthorLifespan(author) {
+  if (!author) return '';
+  const birth = author.birth_date ? String(author.birth_date).trim() : '';
+  const death = author.death_date ? String(author.death_date).trim() : '';
+  if (birth && death) return `${birth} – ${death}`;
+  if (birth) return `${birth} – present`;
+  return '';
+}
+
+/**
  * Append or replace a `_cb` cache-busting query parameter on a valid HTTPS URL (for Refresh Cover/Photo).
  * @param {string|null} rawUrl - Existing HTTPS image URL.
  * @param {number} [timestamp=Date.now()] - Cache-busting numeric token.
@@ -170,8 +226,15 @@ export function sanitizeHtmlCloneForExport(cloneRoot) {
     if (panel) {
       panel.classList.remove('is-open', 'is-visible', 'is-dragging');
       panel.removeAttribute('style');
+      panel.removeAttribute('data-positioned');
       if (selector === '#solarPopover') {
         panel.setAttribute('aria-hidden', 'true');
+      }
+      const innerWin = panel.querySelector?.('[data-draggable-window]');
+      if (innerWin) {
+        innerWin.classList.remove('is-dragging');
+        innerWin.removeAttribute('style');
+        innerWin.removeAttribute('data-positioned');
       }
     }
   }

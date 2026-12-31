@@ -80,7 +80,12 @@ describe('author-validator', () => {
     const validatedPatch = validateAuthorUpdateInput({ photo_url: null });
 
     // Assert
-    expect(validatedCreate).toEqual(newPayload);
+    expect(validatedCreate).toEqual({
+      ...newPayload,
+      birth_date: null,
+      death_date: null,
+      summary: null,
+    });
     expect(validatedPatch).toEqual({ photo_url: null });
     expect(() => validateNewAuthorInput(null)).toThrowError('JSON object');
     expect(() => validateAuthorUpdateInput([])).toThrowError('JSON object');

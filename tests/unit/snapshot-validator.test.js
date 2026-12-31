@@ -46,6 +46,8 @@ describe('snapshot-validator', () => {
       rating: 5,
       cover_url: 'https://covers.openlibrary.org/b/isbn/9780553293357-M.jpg',
       genre: 'Science Fiction',
+      description: null,
+      user_notes: null,
       date_added: '2026-12-30T00:00:00.000Z',
       date_completed: '2026-12-30T01:00:00.000Z',
     });

@@ -82,6 +82,9 @@ export class BookService {
       name: validated.author,
       photo_url: input?.author_photo_url ?? null,
       openlibrary_key: input?.author_openlibrary_key ?? null,
+      birth_date: input?.author_birth_date ?? null,
+      death_date: input?.author_death_date ?? null,
+      summary: input?.author_summary ?? null,
     });
 
     const nowIso = new Date().toISOString();
@@ -94,6 +97,8 @@ export class BookService {
       rating: null,
       cover_url: validated.cover_url,
       genre: validated.genre,
+      description: validated.description,
+      user_notes: validated.user_notes,
       date_added: nowIso,
       date_completed: validated.status === 'completed' ? nowIso : null,
     };

@@ -1,5 +1,5 @@
 import { renderAuthorGhostAvatarSvg, renderBookGhostCoverSvg } from './ghost-svg.js';
-import { appendCacheBuster, escHtml } from './ui-helpers.js';
+import { appendCacheBuster, escHtml, formatAuthorLifespan } from './ui-helpers.js';
 
 /**
  * Render large circular author photo markup (`<img>` with delegated Author Ghost Avatar fallback).
@@ -18,22 +18,25 @@ export function buildAuthorAvatarLgMarkup(author) {
 }
 
 /**
- * Render a single Author card for the Authors Directory view.
+ * Render a single Author card for the Authors Directory view (with lifespan, summary & Popover trigger).
  * @param {object} author - Enriched author document (including `bookCount`).
  * @returns {string} Safe HTML string.
  */
 export function renderAuthorCardHtml(author) {
   const safeId = escHtml(author.id);
   const safeName = escHtml(author.name);
+  const lifespan = formatAuthorLifespan(author);
   const olidText = author.openlibrary_key ? `OLID: ${escHtml(author.openlibrary_key)}` : 'Manual Author';
   const countLabel = author.bookCount === 1 ? '1 book' : `${author.bookCount ?? 0} books`;
+  const metaParts = [lifespan, olidText, countLabel].filter(Boolean).join(' · ');
 
   return (
-    `<article class="author-card" data-author-card-id="${safeId}">` +
-      `<div class="author-avatar-lg" data-author-avatar-frame="${safeId}">${buildAuthorAvatarLgMarkup(author)}</div>` +
+    `<article class="author-card" data-author-card-id="${safeId}" data-popover-author-id="${safeId}">` +
+      `<div class="author-avatar-lg" data-author-avatar-frame="${safeId}" data-edit-author="${safeId}" role="button" tabindex="0" title="Click to edit ${safeName}" aria-label="Edit author ${safeName}">${buildAuthorAvatarLgMarkup(author)}</div>` +
       `<div class="author-card-body">` +
-        `<h3>${safeName}</h3>` +
-        `<div class="author-card-meta">${olidText} · ${countLabel}</div>` +
+        `<button type="button" class="author-name-btn" data-edit-author="${safeId}" title="Click to edit ${safeName}">${safeName}</button>` +
+        `<div class="author-card-meta">${escHtml(metaParts)}</div>` +
+        (author.summary ? `<p class="author-card-summary">${escHtml(author.summary)}</p>` : '') +
         `<div class="author-card-actions">` +
           `<button type="button" class="btn-tactile btn-sm" data-filter-author-name="${safeName}">View Books</button>` +
           `<button type="button" class="btn-tactile btn-sm" data-refresh-author-photo="${safeId}">Refresh Photo</button>` +
@@ -55,7 +58,7 @@ export function renderAuthorsDirectoryHtml(authors) {
     return (
       `<div class="empty-state">` +
         `<strong>No authors found.</strong>` +
-        `<p style="margin:6px 0 0;">Add an author manually or restore the 12-author Open Library starter catalog.</p>` +
+        `<p style="margin:6px 0 0;">Add an author manually or click "Demo Books" to restore the 12-author catalog.</p>` +
       `</div>`
     );
   }
@@ -96,20 +99,18 @@ export function renderFormImagePreview(containerEl, entityType, imageUrl, meta =
  * @param {object} deps - Injected controller helpers.
  * @returns {object} Form and Open Library image refresh action handlers.
  */
-export function createEntityFormActions({ api, state, doc, showToast, openConfirmModal, refreshData }) {
-  /** Query Open Library for Book cover + optional Author portrait during manual entry. */
+export function createEntityFormActions({ api, state, doc, showToast, openConfirmModal, refreshData, dualPopup = null }) {
+  /** Query Open Library for Book cover + synopsis + optional Author metadata during manual entry. */
   async function runBookCoverLookup() {
     const title = doc.getElementById('bookTitleInput')?.value.trim() || '';
     const author = doc.getElementById('bookAuthorInput')?.value.trim() || '';
     const genre = doc.getElementById('bookGenreInput')?.value.trim() || '';
     const statusEl = doc.getElementById('bookLookupStatus');
     const urlInput = doc.getElementById('bookCoverUrlInput');
+    const descInput = doc.getElementById('bookDescInput');
     const previewEl = doc.getElementById('bookFormCoverPreview');
-    if (!title) {
-      renderFormImagePreview(previewEl, 'book', null, { title, author, genre });
-      return;
-    }
-    if (statusEl) statusEl.textContent = 'Searching Open Library for book cover...';
+    if (!title) { renderFormImagePreview(previewEl, 'book', null, { title, author, genre }); return; }
+    if (statusEl) statusEl.textContent = 'Searching Open Library for cover & description...';
     const res = await api.router.dispatch({ method: 'GET', path: '/api/v1/lookup/book-cover', query: { title, author } });
     if (res.status === 200 && res.body.found && res.body.imageUrl) {
       if (urlInput) urlInput.value = res.body.imageUrl;
@@ -119,29 +120,34 @@ export function createEntityFormActions({ api, state, doc, showToast, openConfir
       renderFormImagePreview(previewEl, 'book', urlInput?.value || null, { title, author, genre });
       if (statusEl) statusEl.textContent = 'No Open Library cover found — Book Ghost SVG will be used.';
     }
+    if (res.status === 200 && res.body.description && descInput && !descInput.value.trim()) {
+      descInput.value = res.body.description;
+    }
     if (author) {
       const aRes = await api.router.dispatch({ method: 'GET', path: '/api/v1/lookup/author-photo', query: { name: author } });
-      state.lookedUpAuthorPhoto = aRes.status === 200 && aRes.body.found ? aRes.body.imageUrl : null;
-      state.lookedUpAuthorKey = aRes.status === 200 ? aRes.body.openlibraryKey : null;
+      state.lookedUpAuthorMeta = aRes.status === 200 ? aRes.body : null;
     }
   }
 
-  /** Query Open Library for Author portrait photo during manual Author entry. */
+  /** Query Open Library for Author portrait photo, OLID, and lifespan during manual Author entry. */
   async function runAuthorPhotoLookup() {
     const name = doc.getElementById('authorNameInput')?.value.trim() || '';
     const statusEl = doc.getElementById('authorLookupStatus');
     const urlInput = doc.getElementById('authorPhotoUrlInput');
     const olidInput = doc.getElementById('authorOlidInput');
+    const birthInput = doc.getElementById('authorBirthInput');
+    const deathInput = doc.getElementById('authorDeathInput');
+    const summaryInput = doc.getElementById('authorSummaryInput');
     const previewEl = doc.getElementById('authorFormPhotoPreview');
-    if (!name) {
-      renderFormImagePreview(previewEl, 'author', null, { name });
-      return;
-    }
-    if (statusEl) statusEl.textContent = 'Searching Open Library for author photo...';
+    if (!name) { renderFormImagePreview(previewEl, 'author', null, { name }); return; }
+    if (statusEl) statusEl.textContent = 'Searching Open Library for author photo & bio...';
     const res = await api.router.dispatch({ method: 'GET', path: '/api/v1/lookup/author-photo', query: { name } });
     if (res.status === 200 && res.body.found && res.body.imageUrl) {
       if (urlInput) urlInput.value = res.body.imageUrl;
       if (olidInput && res.body.openlibraryKey) olidInput.value = res.body.openlibraryKey;
+      if (birthInput && res.body.birthDate && !birthInput.value.trim()) birthInput.value = res.body.birthDate;
+      if (deathInput && res.body.deathDate && !deathInput.value.trim()) deathInput.value = res.body.deathDate;
+      if (summaryInput && res.body.summary && !summaryInput.value.trim()) summaryInput.value = res.body.summary;
       renderFormImagePreview(previewEl, 'author', res.body.imageUrl, { name });
       if (statusEl) statusEl.textContent = `Author photo found (${res.body.openlibraryKey || 'Open Library'}).`;
     } else {
@@ -150,48 +156,62 @@ export function createEntityFormActions({ api, state, doc, showToast, openConfir
     }
   }
 
-  /** Open Add or Edit Book modal. @param {object|null} [book=null] */
+  /** Open Add or Edit Book modal with Open Library description + User notes fields. */
   function openBookModal(book = null) {
-    state.lookedUpAuthorPhoto = null;
-    state.lookedUpAuthorKey = null;
-    doc.getElementById('bookFormHeading').textContent = book ? 'Edit Book' : 'Add New Book';
+    state.lookedUpAuthorMeta = null;
+    doc.getElementById('bookFormHeading').textContent = book ? 'Edit Book & Notes' : 'Add New Book';
     doc.getElementById('bookEditId').value = book ? book.id : '';
     doc.getElementById('bookTitleInput').value = book ? book.title : '';
     doc.getElementById('bookAuthorInput').value = book ? book.author : '';
     doc.getElementById('bookGenreInput').value = book?.genre || '';
+    doc.getElementById('bookDescInput').value = book?.description || '';
+    doc.getElementById('bookUserNotesInput').value = book?.user_notes || '';
     doc.getElementById('bookStatusInput').value = book ? book.status : 'unread';
     doc.getElementById('bookStatusRow').classList.toggle('is-hidden', Boolean(book));
     doc.getElementById('bookCoverUrlInput').value = book?.cover_url || '';
     doc.getElementById('bookLookupStatus').textContent = book ? 'Edit cover URL or search Open Library.' : 'Enter a title to search Open Library automatically.';
     renderFormImagePreview(doc.getElementById('bookFormCoverPreview'), 'book', book?.cover_url || null, book || {});
-    doc.getElementById('bookFormModal').classList.add('is-open');
+    const modalEl = doc.getElementById('bookFormModal');
+    modalEl.classList.add('is-open');
+    dualPopup?.positionWindow(modalEl, 590, 68);
     doc.getElementById('bookTitleInput').focus();
   }
 
-  /** Open Add or Edit Author modal. @param {object|null} [author=null] */
+  /** Open Add or Edit Author modal with lifespan and biography summary fields. */
   function openAuthorModal(author = null) {
     doc.getElementById('authorFormHeading').textContent = author ? 'Edit Author' : 'Add New Author';
     doc.getElementById('authorEditId').value = author ? author.id : '';
     doc.getElementById('authorNameInput').value = author ? author.name : '';
+    doc.getElementById('authorBirthInput').value = author?.birth_date || '';
+    doc.getElementById('authorDeathInput').value = author?.death_date || '';
+    doc.getElementById('authorSummaryInput').value = author?.summary || '';
     doc.getElementById('authorOlidInput').value = author?.openlibrary_key || '';
     doc.getElementById('authorPhotoUrlInput').value = author?.photo_url || '';
     doc.getElementById('authorLookupStatus').textContent = author ? 'Edit photo URL or search Open Library.' : 'Enter an author name to search Open Library automatically.';
     renderFormImagePreview(doc.getElementById('authorFormPhotoPreview'), 'author', author?.photo_url || null, author || {});
-    doc.getElementById('authorFormModal').classList.add('is-open');
+    const modalEl = doc.getElementById('authorFormModal');
+    modalEl.classList.add('is-open');
+    dualPopup?.positionWindow(modalEl, 590, 68);
     doc.getElementById('authorNameInput').focus();
   }
 
   /** Submit Book create/edit via VirtualRouter with 409 DUPLICATE_BOOK confirmation. */
   async function submitBookForm(force = false) {
     const editId = doc.getElementById('bookEditId').value.trim();
+    const meta = state.lookedUpAuthorMeta || {};
     const payload = {
       title: doc.getElementById('bookTitleInput').value,
       author: doc.getElementById('bookAuthorInput').value,
       genre: doc.getElementById('bookGenreInput').value || null,
+      description: doc.getElementById('bookDescInput').value || null,
+      user_notes: doc.getElementById('bookUserNotesInput').value || null,
       cover_url: doc.getElementById('bookCoverUrlInput').value || null,
       ...(editId ? {} : { status: doc.getElementById('bookStatusInput').value, force }),
-      ...(state.lookedUpAuthorPhoto ? { author_photo_url: state.lookedUpAuthorPhoto } : {}),
-      ...(state.lookedUpAuthorKey ? { author_openlibrary_key: state.lookedUpAuthorKey } : {}),
+      ...(meta.imageUrl ? { author_photo_url: meta.imageUrl } : {}),
+      ...(meta.openlibraryKey ? { author_openlibrary_key: meta.openlibraryKey } : {}),
+      ...(meta.birthDate ? { author_birth_date: meta.birthDate } : {}),
+      ...(meta.deathDate ? { author_death_date: meta.deathDate } : {}),
+      ...(meta.summary ? { author_summary: meta.summary } : {}),
     };
     const res = await api.router.dispatch({
       method: editId ? 'PUT' : 'POST',
@@ -213,6 +233,9 @@ export function createEntityFormActions({ api, state, doc, showToast, openConfir
     const editId = doc.getElementById('authorEditId').value.trim();
     const payload = {
       name: doc.getElementById('authorNameInput').value,
+      birth_date: doc.getElementById('authorBirthInput').value || null,
+      death_date: doc.getElementById('authorDeathInput').value || null,
+      summary: doc.getElementById('authorSummaryInput').value || null,
       openlibrary_key: doc.getElementById('authorOlidInput').value || null,
       photo_url: doc.getElementById('authorPhotoUrlInput').value || null,
     };
@@ -236,12 +259,9 @@ export function createEntityFormActions({ api, state, doc, showToast, openConfir
       const lookup = await api.router.dispatch({ method: 'GET', path: '/api/v1/lookup/book-cover', query: { title: book.title, author: book.author } });
       if (lookup.status === 200 && lookup.body.found && lookup.body.imageUrl) {
         await api.router.dispatch({ method: 'PUT', path: `/api/v1/books/${encodeURIComponent(bookId)}`, body: { cover_url: lookup.body.imageUrl } });
-        showToast('Cover found on Open Library');
-        await refreshData();
-        return;
+        showToast('Cover found on Open Library'); await refreshData(); return;
       }
-      showToast('No cover found on Open Library — try editing Cover URL');
-      return;
+      showToast('No cover found on Open Library — try Edit to paste a URL'); return;
     }
     const frame = doc.querySelector(`[data-cover-frame="${bookId}"]`);
     if (frame) {
@@ -250,7 +270,7 @@ export function createEntityFormActions({ api, state, doc, showToast, openConfir
     }
   }
 
-  /** Re-query Open Library for an author portrait photo and persist if found. */
+  /** Re-query Open Library for an author portrait photo and lifespan. */
   async function refreshAuthorPhoto(authorId) {
     const author = state.authors.find((item) => item.id === authorId);
     if (!author) return;
@@ -259,11 +279,14 @@ export function createEntityFormActions({ api, state, doc, showToast, openConfir
       await api.router.dispatch({
         method: 'PUT',
         path: `/api/v1/authors/${encodeURIComponent(authorId)}`,
-        body: { photo_url: lookup.body.imageUrl, ...(lookup.body.openlibraryKey ? { openlibrary_key: lookup.body.openlibraryKey } : {}) },
+        body: {
+          photo_url: lookup.body.imageUrl,
+          ...(lookup.body.openlibraryKey ? { openlibrary_key: lookup.body.openlibraryKey } : {}),
+          ...(lookup.body.birthDate ? { birth_date: lookup.body.birthDate } : {}),
+          ...(lookup.body.deathDate ? { death_date: lookup.body.deathDate } : {}),
+        },
       });
-      showToast('Author photo refreshed from Open Library');
-      await refreshData();
-      return;
+      showToast('Author photo refreshed from Open Library'); await refreshData(); return;
     }
     showToast('No photo found on Open Library — Author Ghost SVG kept');
   }

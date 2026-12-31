@@ -1,5 +1,5 @@
 import { renderAuthorGhostAvatarSvg, renderBookGhostCoverSvg } from './ghost-svg.js';
-import { escHtml, renderInlineYellowStars } from './ui-helpers.js';
+import { escHtml, renderInlineYellowStars, renderStatusIconBar } from './ui-helpers.js';
 
 /**
  * Render book cover markup (`<img>` with delegated fallback attributes, or Book Ghost Cover SVG).
@@ -39,47 +39,55 @@ export function buildAuthorMiniAvatarMarkup(authorName, authorRecord) {
 }
 
 /**
- * Render a single book card/row element for Card View or List View.
+ * Render a single book card/row element with first-column selection checkbox,
+ * context-aware Book/Author Popover targets, clickable author filter, 5-star yellow rating,
+ * and 3-icon status buttons with tooltips (DEC-014..DEC-016).
  * @param {object} book - Book document.
  * @param {Map<string, object>} authorsById - Lookup map of authors keyed by author ID.
+ * @param {Set<string>} [selectedIds=new Set()] - Currently selected book IDs.
  * @returns {string} Safe HTML article string.
  */
-export function renderBookItemHtml(book, authorsById) {
+export function renderBookItemHtml(book, authorsById, selectedIds = new Set()) {
   const safeId = escHtml(book.id);
+  const safeAuthorId = escHtml(book.author_id || '');
+  const safeAuthor = escHtml(book.author);
   const authorRecord = authorsById.get(book.author_id) || null;
   const accent = String(book.genre || '').toLowerCase().includes('science') ? '#02598b' : '#b45309';
-  const genreBadge = book.genre
-    ? `<span class="badge-pill badge-genre">${escHtml(book.genre)}</span>`
-    : '';
-  const statusClass = `badge-status-${escHtml(book.status)}`;
+  const isSelected = selectedIds.has(book.id);
+  const genreBadge = book.genre ? `<span class="badge-pill badge-genre">${escHtml(book.genre)}</span>` : '';
+  const notesBadge = book.user_notes ? `<span class="badge-pill badge-genre" title="Has personal notes">Notes</span>` : '';
 
   return (
-    `<article class="book-item" id="card-${safeId}" data-book-card-id="${safeId}" style="--card-accent:${accent};" tabindex="0">` +
+    `<article class="book-item${isSelected ? ' is-selected' : ''}" id="card-${safeId}" data-book-card-id="${safeId}" style="--card-accent:${accent};" tabindex="0">` +
+      `<div class="select-col">` +
+        `<input type="checkbox" class="book-checkbox" data-select-book="${safeId}"${isSelected ? ' checked' : ''} aria-label="Select ${escHtml(book.title)}" title="Select book" />` +
+      `</div>` +
       `<div class="book-card-top">` +
         `<div class="cover-col">` +
-          `<div class="cover-frame" data-cover-frame="${safeId}">${buildBookCoverMarkup(book)}</div>` +
-          `<button type="button" class="btn-tactile btn-sm" data-refresh-cover="${safeId}" title="Reload or search cover on Open Library">Refresh Cover</button>` +
+          `<div class="cover-frame" data-cover-frame="${safeId}" data-popover-book-id="${safeId}">${buildBookCoverMarkup(book)}</div>` +
+          `<button type="button" class="btn-tactile btn-sm" data-refresh-cover="${safeId}" title="Reload or search cover on Open Library">Refresh</button>` +
         `</div>` +
         `<div class="book-meta">` +
           `<div class="book-badges">` +
-            `<span class="badge-pill ${statusClass}">${escHtml(book.status)}</span>` +
-            genreBadge +
+            `<span class="badge-pill badge-status-${escHtml(book.status)}">${escHtml(book.status)}</span>` +
+            genreBadge + notesBadge +
           `</div>` +
-          `<h3 class="book-title">${escHtml(book.title)}</h3>` +
+          `<h3 class="book-title" data-popover-book-id="${safeId}">${escHtml(book.title)}</h3>` +
           `<div class="book-author-row">` +
-            `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
-            `<span>by <strong class="book-author-name">${escHtml(book.author)}</strong></span>` +
+            `<button type="button" class="book-author-trigger" data-edit-author="${safeAuthorId}" data-popover-author-id="${safeAuthorId}" title="Click to edit ${safeAuthor}">` +
+              `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
+              `<span>by <strong class="book-author-name">${safeAuthor}</strong></span>` +
+            `</button>` +
+            `<button type="button" class="author-filter-chip" data-filter-author-name="${safeAuthor}" title="Filter books by ${safeAuthor}" aria-label="Filter books by ${safeAuthor}">` +
+              `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>` +
+            `</button>` +
           `</div>` +
-          renderInlineYellowStars(book) +
         `</div>` +
       `</div>` +
+      `<div class="book-rating-cell">${renderInlineYellowStars(book)}</div>` +
       `<div class="book-footer">` +
-        `<select class="status-select" data-status-book-id="${safeId}" aria-label="Reading status for ${escHtml(book.title)}">` +
-          `<option value="unread"${book.status === 'unread' ? ' selected' : ''}>Unread</option>` +
-          `<option value="reading"${book.status === 'reading' ? ' selected' : ''}>Reading</option>` +
-          `<option value="completed"${book.status === 'completed' ? ' selected' : ''}>Completed</option>` +
-        `</select>` +
-        `<div style="display:flex; gap:6px;">` +
+        renderStatusIconBar(book) +
+        `<div class="book-actions-cell">` +
           `<button type="button" class="btn-tactile btn-sm" data-open-popup="${safeId}">Details</button>` +
           `<button type="button" class="btn-tactile btn-sm" data-edit-book="${safeId}">Edit</button>` +
         `</div>` +
@@ -91,24 +99,25 @@ export function renderBookItemHtml(book, authorsById) {
 /**
  * Render the complete Books collection HTML (or empty state if no books match filters).
  * @param {Array<object>} books - Filtered book documents.
- * @param {Array<object>} authors - Author documents for avatar lookup.
+ * @param {Array<object>} [authors=[]] - Author documents for avatar lookup.
+ * @param {Set<string>} [selectedIds=new Set()] - Selected book IDs for bulk actions.
  * @returns {string} Safe HTML string.
  */
-export function renderBooksCollectionHtml(books, authors = []) {
+export function renderBooksCollectionHtml(books, authors = [], selectedIds = new Set()) {
   if (!books || books.length === 0) {
     return (
       `<div class="empty-state">` +
         `<strong>No books match your current view.</strong>` +
-        `<p style="margin:6px 0 0;">Try clearing filters, restoring the 120-book Open Library seed, or adding a new book.</p>` +
+        `<p style="margin:6px 0 0;">Try clearing filters, clicking "Demo Books" to restore the 120-book catalog, or adding a new book.</p>` +
       `</div>`
     );
   }
   const authorsById = new Map(authors.map((author) => [author.id, author]));
-  return books.map((book) => renderBookItemHtml(book, authorsById)).join('');
+  return books.map((book) => renderBookItemHtml(book, authorsById, selectedIds)).join('');
 }
 
 /**
- * Update the 6-tile reading summary statistics strip in the DOM.
+ * Update the 6-tile collapsible Dashboard statistics strip in the DOM.
  * @param {Document} doc - Target DOM document.
  * @param {object} stats - Output from `computeLibraryStats`.
  * @param {number} [maxBooks=250] - MVP book cap.

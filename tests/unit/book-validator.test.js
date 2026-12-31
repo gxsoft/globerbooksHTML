@@ -178,6 +178,8 @@ describe('book-validator', () => {
         status: 'unread',
         genre: 'Science Fiction',
         cover_url: 'https://covers.openlibrary.org/b/isbn/9780553293357-M.jpg',
+        description: null,
+        user_notes: null,
         force: true,
       });
       expect(() => validateNewBookInput(null)).toThrowError(/JSON object/);

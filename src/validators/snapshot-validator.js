@@ -1,15 +1,19 @@
 import { ValidationError } from '../errors/app-error.js';
 import {
+  MAX_AUTHOR_SUMMARY_LENGTH,
+  MAX_LIFESPAN_LENGTH,
   generateAuthorId,
   validateAuthorName,
   validateOpenLibraryKey,
   validatePhotoUrl,
 } from './author-validator.js';
 import {
+  MAX_DESCRIPTION_LENGTH,
   generateBookId,
   validateAuthor,
   validateCoverUrl,
   validateGenre,
+  validateOptionalText,
   validateRating,
   validateStatus,
   validateTitle,
@@ -31,6 +35,8 @@ const ALLOWED_BOOK_FIELDS = new Set([
   'rating',
   'cover_url',
   'genre',
+  'description',
+  'user_notes',
   'date_added',
   'date_completed',
 ]);
@@ -41,6 +47,9 @@ const ALLOWED_AUTHOR_FIELDS = new Set([
   'name',
   'openlibrary_key',
   'photo_url',
+  'birth_date',
+  'death_date',
+  'summary',
   'date_added',
 ]);
 
@@ -134,6 +143,8 @@ function sanitizeImportedBook(rawBook, index) {
     }
     const coverUrl = validateCoverUrl(cleanRecord.cover_url);
     const genre = validateGenre(cleanRecord.genre);
+    const description = validateOptionalText(cleanRecord.description, 'description', MAX_DESCRIPTION_LENGTH);
+    const userNotes = validateOptionalText(cleanRecord.user_notes, 'user_notes', MAX_DESCRIPTION_LENGTH);
     const nowIso = new Date().toISOString();
     const dateAdded = validateIsoTimestamp(cleanRecord.date_added, nowIso, false);
     const dateCompleted =
@@ -157,6 +168,8 @@ function sanitizeImportedBook(rawBook, index) {
       rating,
       cover_url: coverUrl,
       genre,
+      description,
+      user_notes: userNotes,
       date_added: dateAdded,
       date_completed: dateCompleted,
     };
@@ -191,6 +204,9 @@ function sanitizeImportedAuthor(rawAuthor, index) {
     const name = validateAuthorName(cleanRecord.name);
     const openlibraryKey = validateOpenLibraryKey(cleanRecord.openlibrary_key);
     const photoUrl = validatePhotoUrl(cleanRecord.photo_url);
+    const birthDate = validateOptionalText(cleanRecord.birth_date, 'birth_date', MAX_LIFESPAN_LENGTH);
+    const deathDate = validateOptionalText(cleanRecord.death_date, 'death_date', MAX_LIFESPAN_LENGTH);
+    const summary = validateOptionalText(cleanRecord.summary, 'summary', MAX_AUTHOR_SUMMARY_LENGTH);
     const dateAdded = validateIsoTimestamp(cleanRecord.date_added, new Date().toISOString(), false);
     const rawId =
       typeof cleanRecord.id === 'string' && cleanRecord.id.trim().length > 0
@@ -201,6 +217,9 @@ function sanitizeImportedAuthor(rawAuthor, index) {
       name,
       openlibrary_key: openlibraryKey,
       photo_url: photoUrl,
+      birth_date: birthDate,
+      death_date: deathDate,
+      summary,
       date_added: dateAdded,
     };
   } catch (error) {

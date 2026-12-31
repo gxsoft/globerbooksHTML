@@ -3,7 +3,7 @@ import { buildSanitizedHtmlDocument, escHtml } from './ui-helpers.js';
 
 /**
  * Build the interactive Print/PDF index HTML with internal `#anexo-<id>` links.
- * @param {Array<object>} books - All books in the active profile.
+ * @param {Array<object>} books - Books to include in the Print Index.
  * @returns {string} Safe HTML string.
  */
 export function buildPrintIndexHtml(books) {
@@ -17,8 +17,8 @@ export function buildPrintIndexHtml(books) {
 }
 
 /**
- * Build the Print/PDF full catalog annex HTML starting on a new page with back-links.
- * @param {Array<object>} books - All books in the active profile.
+ * Build the Print/PDF full catalog annex HTML starting on a new page with descriptions and back-links.
+ * @param {Array<object>} books - Books to include in the Print Annex.
  * @returns {string} Safe HTML string.
  */
 export function buildPrintAnnexHtml(books) {
@@ -31,6 +31,8 @@ export function buildPrintAnnexHtml(books) {
           `<div>` +
             `<h3>${escHtml(book.title)} — ${escHtml(book.author)}</h3>` +
             `<p><strong>Status:</strong> ${escHtml(book.status)} · <strong>Rating:</strong> ${escHtml(ratingLabel)} · <strong>Genre:</strong> ${escHtml(book.genre || 'Uncategorized')}</p>` +
+            (book.description ? `<p><strong>Synopsis:</strong> ${escHtml(book.description)}</p>` : '') +
+            (book.user_notes ? `<p><strong>Notes:</strong> ${escHtml(book.user_notes)}</p>` : '') +
             `<p><strong>Added:</strong> ${escHtml(String(book.date_added || '').slice(0, 10))}` +
             (book.date_completed ? ` · <strong>Completed:</strong> ${escHtml(book.date_completed.slice(0, 10))}` : '') +
             `</p>` +
@@ -65,6 +67,14 @@ export function createExportPrintController({
     titleEl.textContent = title;
     ta.value = content;
     modal.classList.add('is-open');
+    const innerWin = modal.querySelector('[data-draggable-window]');
+    if (innerWin && !innerWin.dataset.positioned) {
+      const w = Math.min(600, win.innerWidth - 24);
+      innerWin.style.width = `${w}px`;
+      innerWin.style.left = `${Math.max(12, Math.round((win.innerWidth - w) / 2))}px`;
+      innerWin.style.top = '90px';
+      innerWin.dataset.positioned = '1';
+    }
     ta.focus();
     ta.select();
   }
@@ -90,40 +100,21 @@ export function createExportPrintController({
   /** Export the active profile's NoSQL JSON snapshot (`books` + `authors`) via `/api/v1/database/export`. */
   async function exportJson() {
     const res = await api.router.dispatch({ method: 'GET', path: '/api/v1/database/export' });
-    if (res.status !== 200) {
-      showToast(res.body.error || 'Failed to export JSON');
-      return;
-    }
+    if (res.status !== 200) { showToast(res.body.error || 'Failed to export JSON'); return; }
     const profile = api.databaseService.getProfile().toLowerCase();
     const filename = `${appMeta.projectSlug}_${profile}_${appMeta.version}.json`;
-    downloadTextFile(
-      filename,
-      JSON.stringify(res.body, null, 2),
-      'application/json;charset=utf-8',
-      `Exported ${filename}`,
-    );
+    downloadTextFile(filename, JSON.stringify(res.body, null, 2), 'application/json;charset=utf-8', `Exported ${filename}`);
   }
 
   /** Read a user-selected JSON file and import via `/api/v1/database/import` (append-only). */
   async function handleImportFile(file) {
     try {
       const rawText = await file.text();
-      const res = await api.router.dispatch({
-        method: 'POST',
-        path: '/api/v1/database/import',
-        body: rawText,
-      });
-      if (res.status >= 400) {
-        showToast(res.body.error || 'Import failed');
-        return;
-      }
-      showToast(
-        `Imported ${res.body.importedCount} new books & ${res.body.importedAuthorsCount} authors (${res.body.skippedCount} skipped)`,
-      );
+      const res = await api.router.dispatch({ method: 'POST', path: '/api/v1/database/import', body: rawText });
+      if (res.status >= 400) { showToast(res.body.error || 'Import failed'); return; }
+      showToast(`Imported ${res.body.importedCount} new books & ${res.body.importedAuthorsCount} authors (${res.body.skippedCount} skipped)`);
       await refreshData();
-    } catch {
-      showToast('Unable to read selected JSON file');
-    }
+    } catch { showToast('Unable to read selected JSON file'); }
   }
 
   /** Clone and sanitize the active DOM, then download a clean standalone HTML file (v4.0). */
@@ -134,18 +125,28 @@ export function createExportPrintController({
     downloadTextFile(filename, htmlString, 'text/html;charset=utf-8', `Downloading ${filename}`);
   }
 
-  /** Render the exclusive `@media print` cover, interactive index, and full book annex. */
-  function renderPrintBlocks(books, authors) {
+  /** Render the exclusive `@media print` cover, interactive index, and annex for the supplied books. */
+  function renderPrintBlocks(books, authors, subtitle = '') {
     const cover = doc.getElementById('printCover');
     const index = doc.getElementById('printIndex');
     const annex = doc.getElementById('printAnnex');
     if (cover) {
+      const scope = subtitle ? `${subtitle} · ` : '';
       cover.innerHTML =
         `<h1>${escHtml(appMeta.title)}</h1>` +
-        `<div class="print-meta">Version ${escHtml(appMeta.version)} · Profile: ${escHtml(api.databaseService.getProfile())} · ${books.length} books · ${authors.length} authors · Generated: ${escHtml(appMeta.generatedAt)}</div>`;
+        `<div class="print-meta">${escHtml(scope)}Version ${escHtml(appMeta.version)} · Profile: ${escHtml(api.databaseService.getProfile())} · ${books.length} books · ${authors.length} authors · Generated: ${escHtml(appMeta.generatedAt)}</div>`;
     }
     if (index) index.innerHTML = buildPrintIndexHtml(books);
     if (annex) annex.innerHTML = buildPrintAnnexHtml(books);
+  }
+
+  /** Print only the user-selected books to PDF, restoring the full print annex afterward (DEC-016). */
+  function printSelectedBooks(selectedBooks, allBooks, authors) {
+    renderPrintBlocks(selectedBooks, authors, `Selected Subset (${selectedBooks.length} of ${allBooks.length})`);
+    const restore = () => renderPrintBlocks(allBooks, authors);
+    win.addEventListener('afterprint', restore, { once: true });
+    win.print();
+    win.setTimeout(restore, 1500);
   }
 
   /** Bind fallback modal "Select All" button. */
@@ -156,5 +157,5 @@ export function createExportPrintController({
     });
   }
 
-  return { init, exportJson, handleImportFile, downloadCleanHtml, renderPrintBlocks, openFallbackModal };
+  return { init, exportJson, handleImportFile, downloadCleanHtml, renderPrintBlocks, printSelectedBooks, openFallbackModal };
 }

@@ -20,7 +20,7 @@
         </span>
         <h1 class="brand-title" id="headerTitle">GloberBooks</h1>
         <div class="version-wrap" id="versionWrap">
-          <button type="button" class="version-badge" id="versionBadge" aria-describedby="versionTooltip">v1.0</button>
+          <button type="button" class="version-badge" id="versionBadge" aria-describedby="versionTooltip">v1.3</button>
           <div class="version-tooltip" id="versionTooltip" role="tooltip"></div>
         </div>
       </div>
@@ -45,26 +45,32 @@
           <span id="themeBtnLabel">Dark</span>
         </button>
 
-        <button type="button" class="btn-tactile" id="exportJsonBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          <span>Export JSON</span>
+        <button type="button" class="btn-tactile btn-dashboard" id="dashboardToggleBtn" aria-expanded="false" aria-controls="statsStrip" title="Show or hide reading statistics dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="4" height="9" rx="1"></rect><rect x="10" y="7" width="4" height="14" rx="1"></rect><rect x="17" y="3" width="4" height="18" rx="1"></rect></svg>
+          <span>Dashboard</span>
+          <span id="dashboardCaret" aria-hidden="true">▾</span>
         </button>
 
-        <button type="button" class="btn-tactile" id="importJsonBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-          <span>Import JSON</span>
-        </button>
+        <div class="header-view-group" role="tablist" aria-label="View mode">
+          <button type="button" class="header-view-btn" data-view-mode="list" role="tab" aria-selected="false" title="Table / List View">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+            <span>Table</span>
+          </button>
+          <button type="button" class="header-view-btn is-active" data-view-mode="card" role="tab" aria-selected="true" title="Card Grid View">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+            <span>Cards</span>
+          </button>
+          <button type="button" class="header-view-btn" data-view-mode="authors" role="tab" aria-selected="false" title="Authors Directory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Authors</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn-tactile" id="exportJsonBtn" title="Export database JSON"><span>Export JSON</span></button>
+        <button type="button" class="btn-tactile" id="importJsonBtn" title="Import books & authors JSON"><span>Import JSON</span></button>
         <input type="file" id="importJsonInput" accept="application/json,.json" class="sr-only" />
-
-        <button type="button" class="btn-tactile" id="printBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-          <span>Print / PDF</span>
-        </button>
-
-        <button type="button" class="btn-tactile" id="downloadHtmlBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><polyline points="9 15 12 18 15 15"></polyline></svg>
-          <span>Download HTML</span>
-        </button>
+        <button type="button" class="btn-tactile" id="printBtn" title="Print catalog to PDF"><span>Print / PDF</span></button>
+        <button type="button" class="btn-tactile" id="downloadHtmlBtn" title="Download clean standalone HTML"><span>Download HTML</span></button>
       </div>
     </div>
   </header>
@@ -73,7 +79,7 @@
     <section class="print-only print-cover" id="printCover"></section>
     <nav class="print-only print-index" id="printIndex" aria-label="Print Index"></nav>
 
-    <section class="stats-strip" id="statsStrip" aria-label="Reading library summary">
+    <section class="stats-strip is-hidden" id="statsStrip" aria-label="Reading library summary">
       <div class="stat-tile"><span class="stat-label">Books</span><span class="stat-value" id="statTotal">0 / 250</span></div>
       <div class="stat-tile"><span class="stat-label">Unread</span><span class="stat-value" id="statUnread">0</span></div>
       <div class="stat-tile"><span class="stat-label">Reading</span><span class="stat-value" id="statReading">0</span></div>
@@ -99,12 +105,6 @@
         <option value="">All Genres</option>
       </select>
 
-      <div class="segmented-tabs" role="tablist" aria-label="View mode">
-        <button type="button" class="tab-btn is-active" data-view-mode="card" role="tab" aria-selected="true">Card View</button>
-        <button type="button" class="tab-btn" data-view-mode="list" role="tab" aria-selected="false">List View</button>
-        <button type="button" class="tab-btn" data-view-mode="authors" role="tab" aria-selected="false">Authors</button>
-      </div>
-
       <button type="button" class="btn-tactile" id="clearFiltersBtn">Clear Filters</button>
       <button type="button" class="btn-tactile btn-primary" id="openAddBookBtn">+ Add Book</button>
       <button type="button" class="btn-tactile" id="openAddAuthorBtn">+ Add Author</button>
@@ -113,12 +113,38 @@
     <div class="results-bar">
       <span id="resultsCount">Showing 0 books</span>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-tactile btn-sm" id="restoreSeedBtn">Restore 120-Book Seed</button>
-        <button type="button" class="btn-tactile btn-sm btn-danger" id="clearProfileBtn">Clear Local Profile</button>
+        <button type="button" class="btn-tactile btn-sm" id="restoreSeedBtn" title="Restore the 120-book & 12-author Open Library demo catalog">Demo Books</button>
+        <button type="button" class="btn-tactile btn-sm btn-danger" id="clearProfileBtn" title="Delete all books and authors from the active profile">Delete DB</button>
+      </div>
+    </div>
+
+    <div class="bulk-bar is-hidden" id="bulkActionBar" role="region" aria-label="Bulk actions for selected books">
+      <div class="bulk-bar-left">
+        <span class="bulk-count" id="bulkSelectedCount">0 selected</span>
+        <button type="button" class="btn-tactile btn-sm" id="bulkSelectAllBtn">Select All Visible</button>
+        <button type="button" class="btn-tactile btn-sm" id="bulkClearSelectionBtn">Clear Selection</button>
+      </div>
+      <div class="bulk-bar-actions">
+        <span style="font-size:0.76rem; font-weight:700; color:var(--text-secondary);">Set Status:</span>
+        <div class="status-icon-group" role="group" aria-label="Bulk set reading status">
+          <button type="button" class="status-icon-btn" data-bulk-status="unread" title="Mark selected as Unread" aria-label="Mark selected as Unread"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></button>
+          <button type="button" class="status-icon-btn" data-bulk-status="reading" title="Mark selected as Reading" aria-label="Mark selected as Reading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></button>
+          <button type="button" class="status-icon-btn" data-bulk-status="completed" title="Mark selected as Completed" aria-label="Mark selected as Completed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></button>
+        </div>
+        <button type="button" class="btn-tactile btn-sm" id="bulkPrintBtn">Print Selected PDF</button>
+        <button type="button" class="btn-tactile btn-sm btn-danger" id="bulkDeleteBtn">Delete Selected</button>
       </div>
     </div>
 
     <section id="booksSection" aria-label="Book collection">
+      <div class="table-header-row is-hidden" id="tableHeaderRow">
+        <div class="select-col"><input type="checkbox" id="selectAllBooksCb" class="book-checkbox" aria-label="Select all visible books" title="Select all visible books" /></div>
+        <div>Cover</div>
+        <div>Book &amp; Author</div>
+        <div>5-Star Rating</div>
+        <div>Status</div>
+        <div style="text-align:right;">Actions</div>
+      </div>
       <div class="books-grid" id="booksContainer"></div>
     </section>
 
@@ -132,39 +158,38 @@
   <div class="solar-popover" id="solarPopover" role="tooltip" aria-hidden="true">
     <div class="popover-flex">
       <div class="popover-thumb" id="popoverThumb"></div>
-      <div>
+      <div style="min-width:0; flex:1;">
         <div class="solar-popover-cat" id="popoverCat"></div>
         <h3 class="solar-popover-title" id="popoverTitle"></h3>
-        <p class="solar-popover-body" id="popoverBody"></p>
-        <div class="solar-popover-hint">Click to open full details in floating Pop-up</div>
+        <div class="solar-popover-body" id="popoverBody"></div>
+        <div class="solar-popover-hint" id="popoverHint">Click to open full details in floating Pop-up</div>
       </div>
     </div>
   </div>
 
-  <div class="floating-popup" id="floatingPopup" role="dialog" aria-labelledby="popupTitle" aria-modal="false">
-    <div class="popup-header" id="popupHeader">
-      <h3 class="popup-title" id="popupTitle">Book Details</h3>
-      <button type="button" class="popup-close" id="popupCloseBtn" aria-label="Close details window">×</button>
-    </div>
+  <div class="floating-popup" id="floatingPopup" data-draggable-window role="dialog" aria-labelledby="popupTitle" aria-modal="false">
+    <div class="popup-header" id="popupHeader" data-drag-handle><h3 class="popup-title" id="popupTitle">Book Details</h3><button type="button" class="popup-close" id="popupCloseBtn" aria-label="Close details window">×</button></div>
     <div class="popup-body" id="popupBody"></div>
-    <div class="popup-footer">
-      <span>Drag to move · Resize handle bottom-right</span>
-      <span id="popupFooterId"></span>
-    </div>
-    <div class="popup-resize-handle" id="popupResizeHandle" aria-hidden="true">
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="11" y1="3" x2="3" y2="11"></line><line x1="11" y1="7" x2="7" y2="11"></line></svg>
-    </div>
+    <div class="popup-footer"><span>Drag header to move · Resize handle bottom-right</span><span id="popupFooterId"></span></div>
+    <div class="popup-resize-handle" id="popupResizeHandle" data-resize-handle aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="11" y1="3" x2="3" y2="11"></line><line x1="11" y1="7" x2="7" y2="11"></line></svg></div>
   </div>
 
-  <div class="modal-backdrop" id="bookFormModal" role="dialog" aria-modal="true" aria-labelledby="bookFormHeading">
-    <div class="modal-dialog">
-      <h3 id="bookFormHeading">Add New Book</h3>
+  <div class="floating-popup floating-form-window" id="bookFormModal" data-draggable-window role="dialog" aria-modal="false" aria-labelledby="bookFormHeading">
+    <div class="popup-header" data-drag-handle>
+      <h3 class="popup-title" id="bookFormHeading">Add New Book</h3>
+      <button type="button" class="popup-close" data-close-modal="bookFormModal" aria-label="Close book window">×</button>
+    </div>
+    <div class="popup-body">
       <form id="bookForm" class="form-grid" novalidate>
         <input type="hidden" id="bookEditId" />
         <div class="form-row"><label for="bookTitleInput">Title *</label><input type="text" id="bookTitleInput" required maxlength="500" placeholder="e.g., Foundation" /></div>
         <div class="form-row"><label for="bookAuthorInput">Author *</label><input type="text" id="bookAuthorInput" required maxlength="200" list="authorDatalist" placeholder="e.g., Isaac Asimov" /><datalist id="authorDatalist"></datalist></div>
-        <div class="form-row"><label for="bookGenreInput">Genre</label><input type="text" id="bookGenreInput" maxlength="100" placeholder="e.g., Science Fiction" /></div>
-        <div class="form-row" id="bookStatusRow"><label for="bookStatusInput">Initial Status</label><select id="bookStatusInput"><option value="unread">Unread</option><option value="reading">Reading</option><option value="completed">Completed</option></select></div>
+        <div class="form-row-split">
+          <div class="form-row"><label for="bookGenreInput">Genre</label><input type="text" id="bookGenreInput" maxlength="100" placeholder="e.g., Science Fiction" /></div>
+          <div class="form-row" id="bookStatusRow"><label for="bookStatusInput">Initial Status</label><select id="bookStatusInput"><option value="unread">Unread</option><option value="reading">Reading</option><option value="completed">Completed</option></select></div>
+        </div>
+        <div class="form-row"><label for="bookDescInput">Open Library Description (auto-filled when available)</label><textarea id="bookDescInput" maxlength="2000" placeholder="Synopsis from Open Library..."></textarea></div>
+        <div class="form-row"><label for="bookUserNotesInput">My Notes / Personal Description</label><textarea id="bookUserNotesInput" maxlength="2000" placeholder="Your personal notes, impressions, or edition details..."></textarea></div>
         <div class="form-row"><label for="bookCoverUrlInput">Cover URL (https:// — auto-looked up on Open Library)</label><input type="url" id="bookCoverUrlInput" maxlength="2048" placeholder="https://covers.openlibrary.org/..." /></div>
         <div class="lookup-preview-box">
           <div class="lookup-thumb-book" id="bookFormCoverPreview"></div>
@@ -179,16 +204,30 @@
         </div>
       </form>
     </div>
+    <div class="popup-footer"><span>Drag header to move · Resize handle bottom-right</span><span>Book Editor</span></div>
+    <div class="popup-resize-handle" data-resize-handle aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="11" y1="3" x2="3" y2="11"></line><line x1="11" y1="7" x2="7" y2="11"></line></svg>
+    </div>
   </div>
 
-  <div class="modal-backdrop" id="authorFormModal" role="dialog" aria-modal="true" aria-labelledby="authorFormHeading">
-    <div class="modal-dialog">
-      <h3 id="authorFormHeading">Add New Author</h3>
+  <div class="floating-popup floating-form-window" id="authorFormModal" data-draggable-window role="dialog" aria-modal="false" aria-labelledby="authorFormHeading">
+    <div class="popup-header" data-drag-handle>
+      <h3 class="popup-title" id="authorFormHeading">Add New Author</h3>
+      <button type="button" class="popup-close" data-close-modal="authorFormModal" aria-label="Close author window">×</button>
+    </div>
+    <div class="popup-body">
       <form id="authorForm" class="form-grid" novalidate>
         <input type="hidden" id="authorEditId" />
         <div class="form-row"><label for="authorNameInput">Author Name *</label><input type="text" id="authorNameInput" required maxlength="200" placeholder="e.g., Octavia E. Butler" /></div>
-        <div class="form-row"><label for="authorOlidInput">Open Library Key (optional)</label><input type="text" id="authorOlidInput" maxlength="40" placeholder="e.g., OL25236A" /></div>
-        <div class="form-row"><label for="authorPhotoUrlInput">Photo URL (https:// — auto-looked up on Open Library)</label><input type="url" id="authorPhotoUrlInput" maxlength="2048" placeholder="https://covers.openlibrary.org/a/olid/..." /></div>
+        <div class="form-row-split">
+          <div class="form-row"><label for="authorBirthInput">Birth Date / Year</label><input type="text" id="authorBirthInput" maxlength="40" placeholder="e.g., 1920" /></div>
+          <div class="form-row"><label for="authorDeathInput">Death Date / Year</label><input type="text" id="authorDeathInput" maxlength="40" placeholder="e.g., 1992 (blank if living)" /></div>
+        </div>
+        <div class="form-row"><label for="authorSummaryInput">Short Biography / Summary</label><textarea id="authorSummaryInput" maxlength="1000" placeholder="Brief author biography..."></textarea></div>
+        <div class="form-row-split">
+          <div class="form-row"><label for="authorOlidInput">Open Library Key</label><input type="text" id="authorOlidInput" maxlength="40" placeholder="e.g., OL25236A" /></div>
+          <div class="form-row"><label for="authorPhotoUrlInput">Photo URL (https://)</label><input type="url" id="authorPhotoUrlInput" maxlength="2048" placeholder="https://covers.openlibrary.org/a/olid/..." /></div>
+        </div>
         <div class="lookup-preview-box">
           <div class="lookup-thumb-author" id="authorFormPhotoPreview"></div>
           <div>
@@ -202,27 +241,25 @@
         </div>
       </form>
     </div>
+    <div class="popup-footer"><span>Drag header to move · Resize handle bottom-right</span><span>Author Editor</span></div>
+    <div class="popup-resize-handle" data-resize-handle aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="11" y1="3" x2="3" y2="11"></line><line x1="11" y1="7" x2="7" y2="11"></line></svg>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-dialog">
-      <h3 id="confirmTitle">Confirm Action</h3>
-      <p id="confirmMessage" style="margin:0 0 12px; color:var(--text-secondary);"></p>
-      <div class="modal-actions">
-        <button type="button" class="btn-tactile" id="confirmCancelBtn">Cancel</button>
-        <button type="button" class="btn-tactile btn-primary" id="confirmAcceptBtn">Confirm</button>
-      </div>
+    <div class="modal-dialog" data-draggable-window>
+      <div class="popup-header" data-drag-handle><h3 class="popup-title" id="confirmTitle">Confirm Action</h3><button type="button" class="popup-close" id="confirmCancelBtn" aria-label="Cancel confirmation">×</button></div>
+      <div class="popup-body"><p id="confirmMessage" style="margin:0 0 12px; color:var(--text-secondary);"></p><div class="modal-actions"><button type="button" class="btn-tactile" data-close-modal="confirmModal">Cancel</button><button type="button" class="btn-tactile btn-primary" id="confirmAcceptBtn">Confirm</button></div></div>
+      <div class="popup-resize-handle" data-resize-handle aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="11" y1="3" x2="3" y2="11"></line><line x1="11" y1="7" x2="7" y2="11"></line></svg></div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="fallbackModal" role="dialog" aria-modal="true" aria-labelledby="fallbackTitle">
-    <div class="modal-dialog">
-      <h3 id="fallbackTitle">Copy Manually</h3>
-      <textarea id="fallbackTextarea" readonly></textarea>
-      <div class="modal-actions">
-        <button type="button" class="btn-tactile" id="fallbackSelectBtn">Select All</button>
-        <button type="button" class="btn-tactile" data-close-modal="fallbackModal">Close</button>
-      </div>
+    <div class="modal-dialog" data-draggable-window>
+      <div class="popup-header" data-drag-handle><h3 class="popup-title" id="fallbackTitle">Copy Manually</h3><button type="button" class="popup-close" data-close-modal="fallbackModal" aria-label="Close copy dialog">×</button></div>
+      <div class="popup-body" style="display:flex; flex-direction:column; gap:10px;"><textarea id="fallbackTextarea" readonly></textarea><div class="modal-actions" style="margin-top:0;"><button type="button" class="btn-tactile" id="fallbackSelectBtn">Select All</button><button type="button" class="btn-tactile" data-close-modal="fallbackModal">Close</button></div></div>
+      <div class="popup-resize-handle" data-resize-handle aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="11" y1="3" x2="3" y2="11"></line><line x1="11" y1="7" x2="7" y2="11"></line></svg></div>
     </div>
   </div>
 

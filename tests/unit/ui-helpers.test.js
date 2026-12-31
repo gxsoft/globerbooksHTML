@@ -9,7 +9,9 @@ import {
   buildSanitizedHtmlDocument,
   computeLibraryStats,
   escHtml,
+  formatAuthorLifespan,
   renderInlineYellowStars,
+  renderStatusIconBar,
 } from '../../src/ui/ui-helpers.js';
 import { renderBooksCollectionHtml } from '../../src/ui/book-views.js';
 import { renderAuthorsDirectoryHtml, renderFormImagePreview } from '../../src/ui/author-views.js';
@@ -201,11 +203,14 @@ describe('ui-helpers & dual Ghost SVGs', () => {
     // Assert
     expect(booksHtml).toContain('Foundation');
     expect(booksHtml).toContain('data-fallback-book-id="isaac-asimov--foundation"');
+    expect(booksHtml).toContain('data-edit-author="isaac-asimov"');
     expect(booksHtml).toContain('Your rating: 5★');
     expect(booksHtml).not.toContain('onclick=');
     expect(booksHtml).not.toContain('onerror=');
     expect(emptyBooksHtml).toContain('No books match');
     expect(authorsHtml).toContain('OLID: OL34221A');
+    expect(authorsHtml).toContain('data-author-avatar-frame="isaac-asimov" data-edit-author="isaac-asimov"');
+    expect(authorsHtml).toContain('class="author-name-btn" data-edit-author="isaac-asimov"');
     expect(authorsHtml).toContain('ghost-author-svg');
     expect(emptyAuthorsHtml).toContain('No authors found');
     expect(bookImgPreview).toContain('https://covers.openlibrary.org/b/id/8231991-M.jpg');
@@ -241,5 +246,24 @@ describe('ui-helpers & dual Ghost SVGs', () => {
     expect(annexHtml).toContain('id="anexo-isaac-asimov--foundation"');
     expect(annexHtml).toContain('href="#card-isaac-asimov--foundation"');
     expect(annexHtml).toContain('href="#printIndex"');
+  });
+
+  it('renders 3-icon status bar with tooltips and formats author lifespans', () => {
+    // Arrange
+    const book = { id: 'isaac-asimov--foundation', title: 'Foundation', status: 'reading' };
+
+    // Act
+    const iconsHtml = renderStatusIconBar(book);
+
+    // Assert
+    expect(iconsHtml).toContain('data-set-status="unread"');
+    expect(iconsHtml).toContain('data-set-status="reading"');
+    expect(iconsHtml).toContain('data-set-status="completed"');
+    expect(iconsHtml).toContain('title="Unread"');
+    expect(iconsHtml).toContain('title="Reading"');
+    expect(iconsHtml).toContain('title="Completed"');
+    expect(formatAuthorLifespan({ birth_date: '1920', death_date: '1992' })).toBe('1920 – 1992');
+    expect(formatAuthorLifespan({ birth_date: '1962', death_date: null })).toBe('1962 – present');
+    expect(formatAuthorLifespan(null)).toBe('');
   });
 });

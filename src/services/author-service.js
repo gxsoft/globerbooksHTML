@@ -98,6 +98,9 @@ export class AuthorService {
       name: validated.name,
       openlibrary_key: validated.openlibrary_key,
       photo_url: validated.photo_url,
+      birth_date: validated.birth_date,
+      death_date: validated.death_date,
+      summary: validated.summary,
       date_added: new Date().toISOString(),
     };
     return this.store.insertAuthor(newAuthor);
@@ -107,30 +110,31 @@ export class AuthorService {
    * Retrieve an existing author by normalized name or create one seamlessly.
    * Used when adding/editing books so `collections.authors` stays in sync.
    * @param {object} params - Author fields.
-   * @param {string} params.name - Author display name.
-   * @param {string|null} [params.photo_url=null] - Optional HTTPS photo URL.
-   * @param {string|null} [params.openlibrary_key=null] - Optional Open Library OLID.
    * @returns {Promise<object>} Existing or newly created author document.
    */
-  async ensureAuthor({ name, photo_url = null, openlibrary_key = null }) {
+  async ensureAuthor({
+    name,
+    photo_url = null,
+    openlibrary_key = null,
+    birth_date = null,
+    death_date = null,
+    summary = null,
+  }) {
     const targetKey = normalizeAuthorKey(name);
     const existing = await this.store.findOneAuthor(
       (author) => normalizeAuthorKey(author.name) === targetKey,
     );
     if (existing) {
       const patch = {};
-      if (!existing.photo_url && photo_url) {
-        patch.photo_url = validatePhotoUrl(photo_url);
-      }
-      if (!existing.openlibrary_key && openlibrary_key) {
-        patch.openlibrary_key = validateOpenLibraryKey(openlibrary_key);
-      }
-      if (Object.keys(patch).length > 0) {
-        return this.store.updateAuthor(existing.id, patch);
-      }
+      if (!existing.photo_url && photo_url) patch.photo_url = validatePhotoUrl(photo_url);
+      if (!existing.openlibrary_key && openlibrary_key) patch.openlibrary_key = validateOpenLibraryKey(openlibrary_key);
+      if (!existing.birth_date && birth_date) patch.birth_date = birth_date;
+      if (!existing.death_date && death_date) patch.death_date = death_date;
+      if (!existing.summary && summary) patch.summary = summary;
+      if (Object.keys(patch).length > 0) return this.store.updateAuthor(existing.id, patch);
       return existing;
     }
-    return this.addAuthor({ name, photo_url, openlibrary_key });
+    return this.addAuthor({ name, photo_url, openlibrary_key, birth_date, death_date, summary });
   }
 
   /**

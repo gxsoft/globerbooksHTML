@@ -40,7 +40,9 @@
 
 **Acceptance Criteria:**
 - Displays all books (up to 250 MVP cap) sorted by `date_added` descending (newest first) by default.
-- Supports toggling between **Card View** and **List View**, displaying each book's cover image from `cover_url`, title, author name with author photo avatar (from the `authors` collection, or **Author Ghost Avatar SVG** if unavailable), genre, status, and **5-star yellow inline rating** (`#f5c518` SVG stars).
+- Header includes a collapsible **Dashboard** toggle button (placed right after Light/Dark theme toggle; hidden by default until clicked) and segmented **Table / Cards / Authors** view controls alongside it.
+- Supports toggling between **Card View** and **Table/List View**, displaying a **first-column selection checkbox** (with Select-All in Table view), each book's cover image from `cover_url`, title, clickable author name + avatar (clicking filters books by that author), genre, **3 clickable status icon buttons with tooltips** (`Unread`, `Reading`, `Completed` replacing the status `<select>`), and **5-star yellow inline rating** (`#f5c518` SVG stars).
+- Selecting one or more books reveals a **Bulk Action Bar** supporting bulk status updates (respecting `BR-001` confirmation), bulk delete (with confirmation), and **Print Selected PDF**.
 - When `cover_url` is missing or fails to load (404/timeout/network error), renders a stylized **Book Ghost Cover SVG** maintaining exact card/row dimensions, and provides a **Refresh Cover** action (retry reload with cache-busting parameter, re-lookup on Open Library, or replace `cover_url` with an alternate cover source).
 - Supports filtering by status (`all`, `unread`, `reading`, `completed`), filtering by genre/author, and instant text search across title and author.
 - Displays a live visible-results counter, a "Clear Filters" button, and a clear empty-state message when no books match or the library is empty.
@@ -99,9 +101,9 @@
     10. Juan Jose Saer (10)
     11. Carlos Gamerro (10)
     12. Abelardo Castillo (10)
-- Every starter book entry has a deterministic unique `id`, `author_id`, `title`, `author`, `genre`, `status` (`"unread"`), `rating` (`null`), `https://` `cover_url` from Open Library (or `null` triggering Book Ghost Cover SVG if none exists on Open Library), and valid `date_added`.
-- Every starter author entry in `APP_DATA.authors` has a deterministic unique `id`, `name`, `openlibrary_key`, `https://` `photo_url` from Open Library (falling back to Author Ghost Avatar SVG if unavailable), and `date_added`.
-- Starter catalog loads automatically on first visit for an uninitialized profile and can be reloaded via the profile reset control.
+- Every starter book entry has a deterministic unique `id`, `author_id`, `title`, `author`, `genre`, `description` (Open Library synopsis), `user_notes` (editable personal notes), `status` (2 iconic books per author pre-marked `"completed"` with editable 4★/5★ ratings and `date_completed`; remaining books `"unread"`), `rating`, `https://` `cover_url` from Open Library (or `null` triggering Book Ghost Cover SVG if none exists), and valid `date_added`.
+- Every starter author entry in `APP_DATA.authors` has a deterministic unique `id`, `name`, `openlibrary_key`, `birth_date`, `death_date`, `summary` (brief author biography), `https://` `photo_url` from Open Library (falling back to Author Ghost Avatar SVG if unavailable), and `date_added`.
+- Starter catalog loads automatically on first visit for an uninitialized profile and can be reloaded via the **"Demo Books"** button (with confirmation) or wiped via **"Clear DB"** (with explicit confirmation).
 
 ### US-E4: Separate Authors Table, Author Photos & Automatic Open Library Image Lookup
 
@@ -139,9 +141,12 @@
 **Acceptance Criteria:**
 - Delivered as a single self-contained file (`dist/globerbooks.html`) following `APP_META` + `APP_DATA` Single Source of Truth.
 - Sticky compact header includes: version badge (`v1.0`) with hover/focus/tap tooltip (`DD/MM/YYYY HH:mm` + changelog), generic profile switcher (`DEMO` / `TEST`), **Download HTML** (with full DOM sanitization before serialization), **Export JSON**, **Import JSON**, **Print / Export PDF**, **Light/Dark theme toggle**, and **Popover `ON / OFF` pill toggle switch**.
-- **Simultaneous Dual Pop-up System:**
-  - Hovering/focusing a book card or list row (when Popover switch is `ON` and pointer is non-touch) displays a dynamic solarized Popover following the cursor (right/left viewport aware, `pointer-events: none`) and activates the Spotlight effect (`.is-spotlight-active` / `.is-dimmed`).
-  - Clicking a book opens a floating, non-blocking, draggable & resizable Pop-up (`role="dialog"`, `Escape` to close, focus restored) showing full book details, cover art (with Ghost Cover + Refresh/Replace Cover URL control), status controls, rating controls, edit/delete actions, and coexisting simultaneously with hover Popovers.
+- **Simultaneous Dual Pop-up System (Context-Aware Popover + Floating Pop-up):**
+  - Hovering/focusing a book's **Title or Cover** (when Popover switch is `ON` and pointer is non-touch) displays the solarized Popover with the book's **Open Library description** and **User notes** (plus Spotlight dimming).
+  - Hovering/focusing an **Author name or avatar** displays the solarized Popover with the author's portrait, **lifespan (`birth_date – death_date`)**, and **brief summary**.
+  - Clicking an **Author photo or name** (in the Authors directory, Book cards/rows, or Book Pop-up) opens the floating draggable & resizable **Edit Author** window; a dedicated adjacent **Filter / View Books** button filters the library to show that author's books.
+  - Clicking a book opens a floating, non-blocking, draggable & resizable Pop-up (`role="dialog"`, `Escape` to close, focus restored) showing full book details, Open Library description, editable user notes, cover art (with Ghost Cover + Refresh/Replace Cover URL control), 3-icon status controls, 5-star yellow rating controls, edit/delete actions, and coexisting simultaneously with hover Popovers.
+  - **All interactive form and dialog windows** (Add/Edit Book, Add/Edit Author, Book Details Pop-up, Confirmation, and Manual Copy Fallback) MUST use the unified floating **draggable** (header drag handle + viewport clamping + active z-index focus) and **resizable** (bottom-right `nwse-resize` handle) window behavior per Master Guide v4.0.
 - **Interactive Print PDF (`@media print`):** A4 layout with print cover header, interactive index, full book annex starting on a new page (all <=250 books cleanly rendered with Ghost Cover SVG fallback for any unavailable cover), and internal `#id` anchor links with back-links.
 
 ---
@@ -231,6 +236,8 @@
 - `rating`: `integer | null` (`1`–`5`, nullable, only allowed when `status === "completed"`)
 - `cover_url`: `string | null` (valid `https://` URL, max 2048 chars, nullable)
 - `genre`: `string | null` (trimmed, max 100 chars, nullable)
+- `description`: `string | null` (Open Library book synopsis, trimmed, max 2000 chars, nullable)
+- `user_notes`: `string | null` (user's own book notes/description, trimmed, max 2000 chars, nullable)
 - `date_added`: `string` (ISO-8601 UTC timestamp, system-generated)
 - `date_completed`: `string | null` (ISO-8601 UTC timestamp, nullable; set when status becomes `"completed"`, cleared to `null` when status moves to `"unread"`)
 
@@ -239,6 +246,9 @@
 - `id`: `string` (deterministic immutable slug derived from normalized `name`, e.g., `"isaac-asimov"`)
 - `name`: `string` (required, trimmed, 1–200 chars, unique case-insensitively)
 - `openlibrary_key`: `string | null` (optional Open Library Author OLID, e.g., `"OL34221A"`, max 40 chars)
+- `birth_date`: `string | null` (optional birth year/date, max 40 chars, nullable)
+- `death_date`: `string | null` (optional death year/date, max 40 chars, nullable)
+- `summary`: `string | null` (optional brief author biography/summary, max 1000 chars, nullable)
 - `photo_url`: `string | null` (valid `https://` URL, max 2048 chars, nullable; e.g., `https://covers.openlibrary.org/a/olid/OL34221A-M.jpg?default=false`)
 - `date_added`: `string` (ISO-8601 UTC timestamp, system-generated)
 
@@ -516,3 +526,23 @@ All routes execute in-browser via `VirtualRouter` returning `{ status: number, b
 - **Date:** 2026-12-30
 - **Decision:** Render 5 inline rounded yellow SVG stars (`#f5c518`) directly on each book card/row per `docs/catalogo_de_libros_rating_5_estrellas_amarillas.html` (progressive hover `Rate N/5`, `scale(1.12)`, 1-click rating, `×` clear pill). Keep stars interactive only when `status === "completed"`, and attenuated/disabled with tooltip `"Mark as completed to rate"` for `"unread"` / `"reading"` books.
 - **Rationale:** Provides direct, tactile 1-click rating UX while upholding `BR-002` rating integrity without friction.
+
+### DEC-014: Context-Aware Book & Author Popovers with Descriptions & Lifespan (Amendment v1.2)
+- **Date:** 2026-12-30
+- **Decision:** Enrich `Book` with `description` (Open Library) + `user_notes` (user-authored) and `Author` with `birth_date`, `death_date`, and `summary`. Hovering a book title/cover shows book description & user notes in the solarized Popover; hovering an author name/avatar shows lifespan & brief summary; clicking an author filters books by that author.
+- **Rationale:** Makes hover Popovers genuinely informative and distinct per entity while keeping cards uncluttered.
+
+### DEC-015: Header Navigation Consolidation, Hidden-by-Default Dashboard & 3-Icon Status Bar (Amendment v1.2)
+- **Date:** 2026-12-30
+- **Decision:** Place the collapsible `Dashboard ▾` toggle button (hidden by default) right after the Light/Dark theme button, alongside header segmented view switches (`Table | Cards | Authors`), and replace the status `<select>` with 3 clickable SVG icon buttons with tooltips (`Unread`, `Reading`, `Completed`).
+- **Rationale:** Maximizes vertical catalog space on load and enables 1-click status transitions with clear iconography.
+
+### DEC-016: Starter Demo Pre-Rated Books, Explicit DB Confirmation & Multi-Select Bulk Actions (Amendment v1.2)
+- **Date:** 2026-12-30
+- **Decision:** Pre-mark 2 iconic books per author (24 total) as `"completed"` with editable 4★/5★ ratings in the starter seed; provide `"Demo Books"` restore and confirmed `"Delete DB"` controls; add a first-column selection checkbox enabling bulk status change, bulk delete (confirmed), and Print Selected PDF.
+- **Rationale:** Showcases live ratings/dashboard stats immediately out of the box and supports efficient batch library management.
+
+### DEC-017: Universal Draggable & Resizable Floating Windows & Direct Author Edit Click (v4.0 Compliance Fix)
+- **Date:** 2026-12-31
+- **Decision:** Standardize every interactive window (`#floatingPopup`, `#bookFormModal`, `#authorFormModal`, `#confirmModal`, `#fallbackModal`) onto a shared `[data-draggable-window]` architecture with header grab drag (`[data-drag-handle]`), bottom-right resize (`[data-resize-handle]`), viewport clamping, and dynamic z-index stacking (non-blocking floating mode for Book/Author edit forms). Clicking an author's photo or name anywhere opens the floating **Edit Author** window directly, with a dedicated adjacent filter button (`View Books` / filter icon) to filter books by that author.
+- **Rationale:** Ensures 100% compliance with Master HTML Guide v4.0 across all windows and provides immediate, consistent access to Edit Author directly from any author photo or name.

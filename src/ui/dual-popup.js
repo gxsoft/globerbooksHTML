@@ -1,19 +1,27 @@
 import { buildAuthorMiniAvatarMarkup, buildBookCoverMarkup } from './book-views.js';
-import { escHtml, renderInlineYellowStars } from './ui-helpers.js';
+import { buildAuthorAvatarLgMarkup } from './author-views.js';
+import { escHtml, formatAuthorLifespan, renderInlineYellowStars, renderStatusIconBar } from './ui-helpers.js';
 
 /**
- * Build the HTML body for the floating non-blocking Book Pop-up window.
+ * Build the HTML body for the floating non-blocking Book Pop-up window (with descriptions & 3-icon status).
  * @param {object} book - Book document.
- * @param {object|null} authorRecord - Linked Author document (for photo avatar & OLID).
+ * @param {object|null} authorRecord - Linked Author document (for photo avatar, lifespan & OLID).
  * @returns {string} Safe HTML string.
  */
 export function buildBookPopupBodyHtml(book, authorRecord = null) {
   const safeId = escHtml(book.id);
+  const safeAuthor = escHtml(book.author);
+  const lifespan = formatAuthorLifespan(authorRecord);
   const completedLine = book.date_completed
     ? `<span>Completed: ${escHtml(book.date_completed.slice(0, 10))}</span>`
     : `<span>Not yet completed</span>`;
-  const searchQuery = encodeURIComponent(`${book.title} ${book.author}`);
-  const openLibraryLink = `https://openlibrary.org/search?q=${searchQuery}`;
+  const openLibraryLink = `https://openlibrary.org/search?q=${encodeURIComponent(`${book.title} ${book.author}`)}`;
+  const olDesc = book.description
+    ? `<div class="popup-desc-box"><strong>Open Library Description:</strong><p style="margin:4px 0 0;">${escHtml(book.description)}</p></div>`
+    : `<div class="popup-desc-box" style="color:var(--text-muted);">No Open Library synopsis stored yet. Click <strong>Edit / Notes</strong> to add one.</div>`;
+  const userNotes = book.user_notes
+    ? `<div class="popup-desc-box" style="border-left:3px solid var(--ol-blue);"><strong>My Personal Notes:</strong><p style="margin:4px 0 0;">${escHtml(book.user_notes)}</p></div>`
+    : '';
 
   return (
     `<div class="popup-book-hero">` +
@@ -23,28 +31,32 @@ export function buildBookPopupBodyHtml(book, authorRecord = null) {
           `<span class="badge-pill badge-status-${escHtml(book.status)}">${escHtml(book.status)}</span>` +
           (book.genre ? `<span class="badge-pill badge-genre">${escHtml(book.genre)}</span>` : '') +
         `</div>` +
-        `<h4 class="book-title" style="font-size:1.3rem;">${escHtml(book.title)}</h4>` +
+        `<h4 class="book-title" style="font-size:1.28rem;">${escHtml(book.title)}</h4>` +
         `<div class="book-author-row">` +
-          `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
-          `<span>by <strong class="book-author-name">${escHtml(book.author)}</strong>` +
-          (authorRecord?.openlibrary_key ? ` · <code>${escHtml(authorRecord.openlibrary_key)}</code>` : '') +
-          `</span>` +
+          `<button type="button" class="book-author-trigger" data-edit-author="${escHtml(book.author_id || '')}" data-popover-author-id="${escHtml(book.author_id || '')}" title="Click to edit ${safeAuthor}">` +
+            `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
+            `<span>by <strong class="book-author-name">${safeAuthor}</strong>` +
+            (lifespan ? ` (${escHtml(lifespan)})` : '') +
+            (authorRecord?.openlibrary_key ? ` · <code>${escHtml(authorRecord.openlibrary_key)}</code>` : '') +
+            `</span>` +
+          `</button>` +
+          `<button type="button" class="author-filter-chip" data-filter-author-name="${safeAuthor}" title="Filter books by ${safeAuthor}" aria-label="Filter books by ${safeAuthor}">` +
+            `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>` +
+          `</button>` +
         `</div>` +
         renderInlineYellowStars(book) +
-        `<div style="font-size:0.78rem; color:var(--text-muted); display:flex; flex-direction:column; gap:2px; margin-top:4px;">` +
+        `<div style="font-size:0.77rem; color:var(--text-muted); display:flex; flex-direction:column; gap:2px; margin-top:4px;">` +
           `<span>Added: ${escHtml(String(book.date_added || '').slice(0, 10))}</span>` +
           completedLine +
         `</div>` +
       `</div>` +
     `</div>` +
+    olDesc +
+    userNotes +
     `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-top:12px; border-top:1px solid var(--border-color);">` +
-      `<select class="status-select" data-status-book-id="${safeId}" aria-label="Change status for ${escHtml(book.title)}">` +
-        `<option value="unread"${book.status === 'unread' ? ' selected' : ''}>Status: Unread</option>` +
-        `<option value="reading"${book.status === 'reading' ? ' selected' : ''}>Status: Reading</option>` +
-        `<option value="completed"${book.status === 'completed' ? ' selected' : ''}>Status: Completed</option>` +
-      `</select>` +
+      renderStatusIconBar(book) +
       `<button type="button" class="btn-tactile btn-sm" data-refresh-cover="${safeId}">Refresh Cover</button>` +
-      `<button type="button" class="btn-tactile btn-sm" data-edit-book="${safeId}">Edit / Replace URL</button>` +
+      `<button type="button" class="btn-tactile btn-sm" data-edit-book="${safeId}">Edit / Notes</button>` +
       `<a class="btn-tactile btn-sm" href="${openLibraryLink}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Library ↗</a>` +
       `<button type="button" class="btn-tactile btn-sm btn-danger" data-delete-book="${safeId}">Delete</button>` +
     `</div>`
@@ -52,11 +64,12 @@ export function buildBookPopupBodyHtml(book, authorRecord = null) {
 }
 
 /**
- * Create the simultaneous Dual Pop-up System (Master HTML Guide v4.0):
- * 1) Solarized hover/focus Popover with Spotlight dimming (non-touch, ON/OFF switch).
- * 2) Floating non-blocking draggable & resizable Pop-up (`Escape` closes, focus restored).
+ * Create the simultaneous Dual Pop-up System (Master HTML Guide v4.0 + v1.2 Context-Aware Popover):
+ * 1) Book Cover/Title hover -> Book Popover (Open Library description + User notes + Spotlight).
+ * 2) Author Name/Avatar hover -> Author Popover (Portrait, Lifespan birth–death, Short biography).
+ * 3) Click -> Floating non-blocking draggable & resizable Pop-up.
  * @param {object} deps - Injected controller state getter and DOM references.
- * @returns {object} Dual Pop-up public API (`init`, `openPopup`, `closePopup`, `refreshOpenPopup`, `hidePopover`).
+ * @returns {object} Dual Pop-up public API.
  */
 export function createDualPopupSystem({ getState, doc = document, win = window }) {
   let activePopupId = null;
@@ -65,29 +78,24 @@ export function createDualPopupSystem({ getState, doc = document, win = window }
   const getPopoverEl = () => doc.getElementById('solarPopover');
   const getPopupEl = () => doc.getElementById('floatingPopup');
 
-  /** Dim sibling book cards while highlighting the hovered card (Spotlight effect). */
+  /** Dim sibling book cards while highlighting the active card (Spotlight effect). */
   function applySpotlight(activeId) {
     doc.querySelectorAll('.book-item').forEach((card) => {
-      const isMatch = card.getAttribute('data-book-card-id') === activeId;
-      card.classList.toggle('is-spotlight-active', isMatch);
-      card.classList.toggle('is-dimmed', !isMatch);
+      const match = card.getAttribute('data-book-card-id') === activeId;
+      card.classList.toggle('is-spotlight-active', match);
+      card.classList.toggle('is-dimmed', !match);
     });
   }
 
-  /** Clear Spotlight dimming classes across all book cards. */
+  /** Clear Spotlight dimming classes and hide the solarized Popover. */
   function clearSpotlight() {
-    doc.querySelectorAll('.book-item').forEach((card) => {
-      card.classList.remove('is-spotlight-active', 'is-dimmed');
-    });
+    doc.querySelectorAll('.book-item').forEach((card) => card.classList.remove('is-spotlight-active', 'is-dimmed'));
   }
 
   /** Hide the solarized Popover and clear Spotlight state. */
   function hidePopover() {
     const pop = getPopoverEl();
-    if (pop) {
-      pop.classList.remove('is-visible');
-      pop.setAttribute('aria-hidden', 'true');
-    }
+    if (pop) { pop.classList.remove('is-visible'); pop.setAttribute('aria-hidden', 'true'); }
     clearSpotlight();
   }
 
@@ -95,17 +103,16 @@ export function createDualPopupSystem({ getState, doc = document, win = window }
   function positionPopoverNearPoint(x, y) {
     const pop = getPopoverEl();
     if (!pop) return;
-    const offset = 18;
     const rect = pop.getBoundingClientRect();
-    let left = x + offset;
-    if (left + rect.width > win.innerWidth - 12) left = Math.max(12, x - rect.width - offset);
+    let left = x + 18;
+    if (left + rect.width > win.innerWidth - 12) left = Math.max(12, x - rect.width - 18);
     let top = y - 16;
     if (top + rect.height > win.innerHeight - 12) top = Math.max(12, win.innerHeight - rect.height - 12);
     pop.style.left = `${Math.max(12, left)}px`;
     pop.style.top = `${Math.max(12, top)}px`;
   }
 
-  /** Show the solarized Popover for a book ID at screen coordinates `(x, y)`. */
+  /** Show the Book Popover with Open Library description & personal User notes (DEC-014). */
   function showPopoverForBook(bookId, x, y) {
     const state = getState();
     const pop = getPopoverEl();
@@ -113,33 +120,85 @@ export function createDualPopupSystem({ getState, doc = document, win = window }
     const book = state.allBooks.find((item) => item.id === bookId);
     if (!book) return;
 
-    const ratingText = Number.isInteger(book.rating) ? `${book.rating}/5 ★` : 'Not rated yet';
-    doc.getElementById('popoverThumb').innerHTML = buildBookCoverMarkup(book);
-    doc.getElementById('popoverCat').textContent = `${book.genre || 'General'} · ${book.status.toUpperCase()}`;
+    const thumb = doc.getElementById('popoverThumb');
+    thumb.classList.remove('is-author-thumb');
+    thumb.innerHTML = buildBookCoverMarkup(book);
+    const ratingText = Number.isInteger(book.rating) ? ` · ${book.rating}/5 ★` : '';
+    doc.getElementById('popoverCat').textContent = `${book.genre || 'Book'} · ${book.status.toUpperCase()}${ratingText}`;
     doc.getElementById('popoverTitle').textContent = book.title;
-    doc.getElementById('popoverBody').textContent = `by ${book.author} · ${ratingText}`;
+    const descHtml = book.description
+      ? `<p style="margin:0;">${escHtml(book.description)}</p>`
+      : `<p style="margin:0;">by ${escHtml(book.author)} — Open Library synopsis pending.</p>`;
+    const notesHtml = book.user_notes
+      ? `<div class="popover-notes"><strong>My Notes:</strong> ${escHtml(book.user_notes)}</div>`
+      : '';
+    doc.getElementById('popoverBody').innerHTML = descHtml + notesHtml;
+    doc.getElementById('popoverHint').textContent = 'Click book or Details to open floating Pop-up';
     pop.classList.add('is-visible');
     pop.setAttribute('aria-hidden', 'false');
     positionPopoverNearPoint(x, y);
     applySpotlight(bookId);
   }
 
-  /** Clamp floating Pop-up position and dimensions inside the viewport. */
-  function clampPopupToViewport() {
-    const popup = getPopupEl();
-    if (!popup || !popup.classList.contains('is-open')) return;
-    const rect = popup.getBoundingClientRect();
-    const w = Math.min(rect.width, win.innerWidth - 20);
-    const h = Math.min(rect.height, win.innerHeight - 20);
-    const left = Math.max(10, Math.min(rect.left, win.innerWidth - w - 10));
-    const top = Math.max(10, Math.min(rect.top, win.innerHeight - h - 10));
-    popup.style.width = `${w}px`;
-    popup.style.height = `${h}px`;
-    popup.style.left = `${left}px`;
-    popup.style.top = `${top}px`;
+  /** Show the Author Popover with lifespan (`birth_date – death_date`) & brief biography (DEC-014). */
+  function showPopoverForAuthor(authorId, x, y) {
+    const state = getState();
+    const pop = getPopoverEl();
+    if (!state.popoverEnabled || !pop) return;
+    const author = (state.allAuthors || state.authors).find((item) => item.id === authorId);
+    if (!author) return;
+
+    const thumb = doc.getElementById('popoverThumb');
+    thumb.classList.add('is-author-thumb');
+    thumb.innerHTML = buildAuthorAvatarLgMarkup(author);
+    const lifespan = formatAuthorLifespan(author);
+    doc.getElementById('popoverCat').textContent = `AUTHOR${lifespan ? ` · ${lifespan}` : ''}`;
+    doc.getElementById('popoverTitle').textContent = author.name;
+    const bioText = author.summary || `Cataloged author on Open Library (${author.openlibrary_key || 'local entry'}).`;
+    doc.getElementById('popoverBody').innerHTML = `<p style="margin:0;">${escHtml(bioText)}</p>`;
+    doc.getElementById('popoverHint').textContent = 'Click author photo or name to open Edit Author';
+    pop.classList.add('is-visible');
+    pop.setAttribute('aria-hidden', 'false');
+    positionPopoverNearPoint(x, y);
+    clearSpotlight();
   }
 
-  /** Open (or update) the floating non-blocking Book Pop-up window. */
+  let topZIndex = 100;
+
+  /** Bring a floating window to the front and center/clamp it inside the viewport. */
+  function positionWindow(winEl, defaultWidth, defaultTop = 72) {
+    if (!winEl) return;
+    topZIndex += 1;
+    winEl.style.zIndex = String(topZIndex);
+    if (!winEl.dataset.positioned) {
+      const w = Math.min(defaultWidth, win.innerWidth - 24);
+      winEl.style.width = `${w}px`;
+      winEl.style.left = `${Math.max(12, Math.round((win.innerWidth - w) / 2))}px`;
+      winEl.style.top = `${defaultTop}px`;
+      winEl.dataset.positioned = '1';
+    }
+    clampWindowToViewport(winEl);
+  }
+
+  /** Clamp any open draggable window inside viewport bounds. */
+  function clampWindowToViewport(winEl) {
+    if (!winEl) return;
+    const rect = winEl.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const w = Math.min(rect.width, win.innerWidth - 20);
+    const h = Math.min(rect.height, win.innerHeight - 20);
+    winEl.style.width = `${w}px`;
+    winEl.style.height = `${h}px`;
+    winEl.style.left = `${Math.max(10, Math.min(rect.left, win.innerWidth - w - 10))}px`;
+    winEl.style.top = `${Math.max(10, Math.min(rect.top, win.innerHeight - h - 10))}px`;
+  }
+
+  /** Clamp every currently visible draggable window on viewport resize. */
+  function clampAllWindows() {
+    doc.querySelectorAll('[data-draggable-window]').forEach((el) => clampWindowToViewport(el));
+  }
+
+  /** Open (or refresh) the floating non-blocking Book Pop-up window. */
   function openPopup(bookId, books, authors, triggerEl = null) {
     const popup = getPopupEl();
     const book = books.find((item) => item.id === bookId);
@@ -151,22 +210,15 @@ export function createDualPopupSystem({ getState, doc = document, win = window }
     doc.getElementById('popupBody').innerHTML = buildBookPopupBodyHtml(book, authorRecord);
     const footerId = doc.getElementById('popupFooterId');
     if (footerId) footerId.textContent = book.id;
-    if (!popup.classList.contains('is-open')) {
-      popup.classList.add('is-open');
-      const initialW = Math.min(580, win.innerWidth - 24);
-      popup.style.width = `${initialW}px`;
-      popup.style.left = `${Math.max(12, Math.round((win.innerWidth - initialW) / 2))}px`;
-      popup.style.top = '76px';
-    }
-    clampPopupToViewport();
+    popup.classList.add('is-open');
+    positionWindow(popup, 600, 72);
     doc.getElementById('popupCloseBtn')?.focus();
   }
 
   /** Re-render the open Pop-up when underlying book/author state changes. */
   function refreshOpenPopup(books, authors) {
     if (!activePopupId) return;
-    const exists = books.some((item) => item.id === activePopupId);
-    if (exists) openPopup(activePopupId, books, authors, null);
+    if (books.some((item) => item.id === activePopupId)) openPopup(activePopupId, books, authors, null);
     else closePopup();
   }
 
@@ -179,73 +231,66 @@ export function createDualPopupSystem({ getState, doc = document, win = window }
     if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
   }
 
-  /** Attach pointer drag/resize handlers to the floating Pop-up. */
-  function bindPopupDragAndResize() {
-    const popup = getPopupEl();
-    if (!popup) return;
-    const handle = doc.getElementById('popupResizeHandle');
-    let mode = null;
-    let sx = 0; let sy = 0; let sl = 0; let st = 0; let sw = 0; let sh = 0;
-
-    popup.addEventListener('pointerdown', (e) => {
+  /** Attach delegated drag & resize handlers to ALL `[data-draggable-window]` elements (DEC-017). */
+  function bindAllWindowsDragAndResize() {
+    let activeWin = null; let mode = null; let sx = 0; let sy = 0; let sl = 0; let st = 0; let sw = 0; let sh = 0;
+    doc.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      if (e.target.closest('#popupResizeHandle')) mode = 'resize';
-      else if (e.target.closest('#popupHeader') && !e.target.closest('button')) mode = 'drag';
+      const targetWin = e.target.closest('[data-draggable-window]');
+      if (!targetWin) return;
+      topZIndex += 1; targetWin.style.zIndex = String(topZIndex);
+      if (e.target.closest('[data-resize-handle]')) mode = 'resize';
+      else if (e.target.closest('[data-drag-handle]') && !e.target.closest('button, input, select, textarea, a')) mode = 'drag';
       else return;
-      const rect = popup.getBoundingClientRect();
+      activeWin = targetWin;
+      const rect = activeWin.getBoundingClientRect();
       sx = e.clientX; sy = e.clientY; sl = rect.left; st = rect.top; sw = rect.width; sh = rect.height;
-      popup.classList.add('is-dragging');
-      (mode === 'resize' && handle ? handle : popup).setPointerCapture(e.pointerId);
+      activeWin.style.left = `${sl}px`; activeWin.style.top = `${st}px`; activeWin.dataset.positioned = '1';
+      activeWin.classList.add('is-dragging');
+      e.target.setPointerCapture?.(e.pointerId); e.preventDefault();
     });
     win.addEventListener('pointermove', (e) => {
-      if (!mode) return;
+      if (!mode || !activeWin) return;
       const dx = e.clientX - sx; const dy = e.clientY - sy;
-      if (mode === 'drag') { popup.style.left = `${sl + dx}px`; popup.style.top = `${st + dy}px`; clampPopupToViewport(); }
-      else {
-        popup.style.width = `${Math.max(310, Math.min(win.innerWidth - sl - 12, sw + dx))}px`;
-        popup.style.height = `${Math.max(280, Math.min(win.innerHeight - st - 12, sh + dy))}px`;
+      if (mode === 'drag') { activeWin.style.left = `${sl + dx}px`; activeWin.style.top = `${st + dy}px`; clampWindowToViewport(activeWin); }
+      else { activeWin.style.width = `${Math.max(310, Math.min(win.innerWidth - sl - 12, sw + dx))}px`; activeWin.style.height = `${Math.max(190, Math.min(win.innerHeight - st - 12, sh + dy))}px`; }
+    });
+    win.addEventListener('pointerup', () => { if (!mode || !activeWin) return; activeWin.classList.remove('is-dragging'); mode = null; activeWin = null; });
+  }
+
+  /** Bind context-aware Book/Author Popover hover/focus, scroll hiding, resize clamping, and Escape-key close. */
+  function init() {
+    doc.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'touch') return;
+      const authorTrigger = e.target.closest('[data-popover-author-id]');
+      if (authorTrigger) { showPopoverForAuthor(authorTrigger.getAttribute('data-popover-author-id'), e.clientX, e.clientY); return; }
+      const bookTrigger = e.target.closest('[data-popover-book-id]');
+      if (bookTrigger) { showPopoverForBook(bookTrigger.getAttribute('data-popover-book-id'), e.clientX, e.clientY); }
+    });
+    doc.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      if (getPopoverEl()?.classList.contains('is-visible') && (e.target.closest('[data-popover-book-id]') || e.target.closest('[data-popover-author-id]'))) {
+        positionPopoverNearPoint(e.clientX, e.clientY);
       }
     });
-    win.addEventListener('pointerup', () => { if (!mode) return; mode = null; popup.classList.remove('is-dragging'); });
-  }
-
-  /** Bind Popover hover/focus, scroll hiding, resize clamping, and Escape-key close. */
-  function init() {
-    const container = doc.getElementById('booksContainer');
-    if (container) {
-      container.addEventListener('pointerover', (e) => {
-        if (e.pointerType === 'touch') return;
-        const card = e.target.closest('.book-item');
-        if (card) showPopoverForBook(card.getAttribute('data-book-card-id'), e.clientX, e.clientY);
-      });
-      container.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch') return;
-        if (e.target.closest('.book-item') && getPopoverEl()?.classList.contains('is-visible')) {
-          positionPopoverNearPoint(e.clientX, e.clientY);
-        }
-      });
-      container.addEventListener('pointerout', (e) => {
-        if (e.pointerType === 'touch') return;
-        const card = e.target.closest('.book-item');
-        if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) hidePopover();
-      });
-      container.addEventListener('focusin', (e) => {
-        const card = e.target.closest('.book-item');
-        if (card) { const r = card.getBoundingClientRect(); showPopoverForBook(card.getAttribute('data-book-card-id'), r.right, r.top + 12); }
-      });
-      container.addEventListener('focusout', (e) => { if (e.target.closest('.book-item')) hidePopover(); });
-    }
+    doc.addEventListener('pointerout', (e) => {
+      if (e.pointerType === 'touch') return;
+      const trigger = e.target.closest('[data-popover-book-id], [data-popover-author-id]');
+      if (trigger && (!e.relatedTarget || !trigger.contains(e.relatedTarget))) hidePopover();
+    });
     doc.getElementById('popupCloseBtn')?.addEventListener('click', closePopup);
     win.addEventListener('scroll', hidePopover, { passive: true });
-    win.addEventListener('resize', clampPopupToViewport);
+    win.addEventListener('resize', clampAllWindows);
     doc.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      const openModal = doc.querySelector('.modal-backdrop.is-open');
-      if (openModal) openModal.classList.remove('is-open');
-      else if (getPopupEl()?.classList.contains('is-open')) closePopup();
+      const openBackdrop = doc.querySelector('.modal-backdrop.is-open');
+      if (openBackdrop) { openBackdrop.classList.remove('is-open'); return; }
+      const openForm = doc.querySelector('.floating-form-window.is-open');
+      if (openForm) { openForm.classList.remove('is-open'); return; }
+      if (getPopupEl()?.classList.contains('is-open')) closePopup();
     });
-    bindPopupDragAndResize();
+    bindAllWindowsDragAndResize();
   }
 
-  return { init, openPopup, closePopup, refreshOpenPopup, hidePopover };
+  return { init, openPopup, closePopup, refreshOpenPopup, hidePopover, positionWindow };
 }

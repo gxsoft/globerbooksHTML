@@ -96,13 +96,23 @@ describe('APP_META and Open Library Starter Catalog (12 Authors + 120 Books)', (
     expect(titles).toContain('I, Robot');
     expect(titles).toContain('Guardians of Time');
 
+    let completedCount = 0;
     for (const book of SEED_BOOKS) {
       expect(authorIdSet.has(book.author_id)).toBe(true);
-      expect(book.status).toBe('unread');
-      expect(book.rating).toBeNull();
-      expect(book.date_completed).toBeNull();
+      expect(typeof book.description).toBe('string');
+      expect(book.description.length).toBeGreaterThan(10);
+      if (book.status === 'completed') {
+        completedCount += 1;
+        expect([4, 5]).toContain(book.rating);
+        expect(Number.isNaN(Date.parse(book.date_completed))).toBe(false);
+      } else {
+        expect(book.status).toBe('unread');
+        expect(book.rating).toBeNull();
+        expect(book.date_completed).toBeNull();
+      }
       expect(Number.isNaN(Date.parse(book.date_added))).toBe(false);
       expect(() => validateNewBookInput(book)).not.toThrow();
     }
+    expect(completedCount).toBe(24);
   });
 });

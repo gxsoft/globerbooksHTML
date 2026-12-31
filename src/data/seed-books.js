@@ -1,6 +1,6 @@
 /**
  * Curated 120-book starter catalog sourced from Open Library (70 Science Fiction + 50 Argentine Literature).
- * Titles prefer English and fall back to original Spanish when no English edition exists on Open Library (DEC-010).
+ * Includes Open Library descriptions, sample notes, and 2 pre-rated completed classics per author (DEC-014, DEC-016).
  */
 export const SEED_BOOKS = Object.freeze([
   {
@@ -9,11 +9,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Foundation",
     "author": "Isaac Asimov",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/14612610-M.jpg?default=false",
     "date_added": "2026-12-30T02:00:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "One of the great masterworks of science fiction, the Foundation novels of Isaac Asimov are unsurpassed for their unique blend of nonstop action, daring ideas, and extensive world-building. The story of our future begins with the history of Foundation and its greatest psychohistorian: Hari Seldon. For twelve thousand years the Galactic Empire has ruled supreme. Now it is dying. Only Hari Seldon, creator of the revolutionary science of psychohistory, can see into the future--a dark age of ignorance, barbarism, and warfare that will last thirty thousand years. To preserve knowledge and save mank…",
+    "user_notes": "Demo note: Iconic Science Fiction highlight by Isaac Asimov. Edit or replace with your own notes."
   },
   {
     "id": "isaac-asimov--foundation-and-empire",
@@ -21,11 +23,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Foundation and Empire",
     "author": "Isaac Asimov",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/id/9300695-M.jpg?default=false",
     "date_added": "2026-12-30T01:59:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "Led by its founding father, the great psychohistorian Hari Seldon, and taking advantage of its superior science and technology, the Foundation has survived the greed and barbarism of its neighboring warrior-planets. Yet now it must face the Empire still the mightiest force in the Galaxy even in its death throes. When an ambitious general determined to restore the Empire's glory turns the vast Imperial fleet toward the Foundation, the only hope for the small planet of scholars and scientists lies in the prophecies of Hari Seldon.",
+    "user_notes": null
   },
   {
     "id": "isaac-asimov--second-foundation",
@@ -37,7 +41,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/9261324-M.jpg?default=false",
     "date_added": "2026-12-30T01:58:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "After years of struggle, the Foundation lay in ruins -- destroyed by the mutant mind power of the Mule. But it was rumored that there was a Second Foundation hidden somewhere at the end of the Galaxy, established to preserve the knowledge of mankind through the long centuries of barbarism. The Mule had failed to find it the first time -- but now he was certain he knew where it lay. The fate of the Foundation rests on young Arkady Darell, only fourteen years old and burdened with a terrible secret. As its scientists girded for a final showdown with the Mule, the survivors of the First Foundati…",
+    "user_notes": null
   },
   {
     "id": "isaac-asimov--foundation-s-edge",
@@ -49,7 +55,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/6700720-M.jpg?default=false",
     "date_added": "2026-12-30T01:57:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "After the defeat of the Mule by the Second Foundation, Terminus enjoys a period of prosperity and stability which is publicly attributed to the Seldon Plan, but which some feel is the work of the Second Foundation. A search is begun to determine if the Second Foundation still exists. Meanwhile, the Second Foundation finds that there is evidence of an independent force acting against the Mule to protect the Seldon Plan. A search is launched to determine what this force is and if it is a threat. The end result is a search for Earth (Terminus being the last planet settled by the galactic empire…",
+    "user_notes": null
   },
   {
     "id": "isaac-asimov--foundation-and-earth",
@@ -61,7 +69,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/9304027-M.jpg?default=false",
     "date_added": "2026-12-30T01:56:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Golan Trevize, Janov Pelorat, Bliss go looking for earth.",
+    "user_notes": null
   },
   {
     "id": "isaac-asimov--i-robot",
@@ -73,7 +83,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/12385229-M.jpg?default=false",
     "date_added": "2026-12-30T01:55:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "I, Robot is a fixup novel of science fiction short stories or essays by American writer Isaac Asimov. The stories originally appeared in the American magazines Super Science Stories and Astounding Science Fiction between 1940 and 1950 and were then compiled into a book for stand-alone publication by Gnome Press in 1950, in an initial edition of 5,000 copies. The stories are woven together by a framing narrative in which the fictional Dr. Susan Calvin tells each story to a reporter (who serves as the narrator) in the 21st century. Although the stories can be read separately, they share a theme…",
+    "user_notes": null
   },
   {
     "id": "isaac-asimov--the-caves-of-steel",
@@ -85,7 +97,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/13790511-M.jpg?default=false",
     "date_added": "2026-12-30T01:54:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "In the future you will walk down the crowded streets of New York City not knowing if the bodies brushing past you are humans or androids. With tensions already mounting between humans and robots, the murder of a Spacer must be handled in a politically-correct fashion so Detective Elijah Baley is assigned a robot partner. Baley and R. Daneel Olivaw become like Sir Arthur Conan Doyle s Sherlock Holmes and Dr. Watson, Law & Order s Detectives Lennie Brisco and Ed Green, and Training Day s Detective Alonzo Harris and Officer Jake Hoyt disparate partners who must work together to solve a crime. Th…",
+    "user_notes": null
   },
   {
     "id": "isaac-asimov--the-naked-sun",
@@ -97,7 +111,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/6542967-M.jpg?default=false",
     "date_added": "2026-12-30T01:53:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "On the remote planet Solaria the first murder for two hundred years has been committed. The Solarians are Spacers with a civilisation based on robots instead of slaves - and some pretty weird taboos and phobias. Into this strange set-up comes Terran detective Elijah Baley, assigned to find the murderer and act as an investigator for his government. But as an Earthman, Baley finds aspects of life on Solaria difficult, even terrifying, to cope with. (Men on Earth live deep underground in their vast caves of steel and are terrified of anything outside.) From the moment of his arrival on Solaria,…",
+    "user_notes": null
   },
   {
     "id": "isaac-asimov--the-robots-of-dawn",
@@ -109,7 +125,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14372309-M.jpg?default=false",
     "date_added": "2026-12-30T01:52:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "A millennium into the future two advances have altered the course of human history: the colonization of the Galaxy and the creation of the positronic brain. Isaac Asimov's Robot novels chronicle the unlikely partnership between a New York City detective and a humanoid robot who must learn to work together. Detective Elijah Baley is called to the Spacer world Aurora to solve a bizarre case of roboticide. The prime suspect is a gifted roboticist who had the means, the motive, and the opportunity to commit the crime. There's only one catch: Baley and his positronic partner, R. Daneel Olivaw, mus…",
+    "user_notes": null
   },
   {
     "id": "isaac-asimov--the-end-of-eternity",
@@ -121,7 +139,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/6622699-M.jpg?default=false",
     "date_added": "2026-12-30T01:51:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The story of temporal engineers who meta-regulate the history of humanity through the centuries, eliminating risk, adventure, and space travel in the process. One man rebels in order to save the existence of someone he loves, and in the end the time bureaucracy is destroyed for the sake of individuality and human achievement. The theme is the opposite of the Foundation stories, where the central planners and manipulators of humanity always dominate.",
+    "user_notes": null
   },
   {
     "id": "robert-a-heinlein--stranger-in-a-strange-land",
@@ -129,11 +149,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Stranger in a Strange Land",
     "author": "Robert A. Heinlein",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/14630668-M.jpg?default=false",
     "date_added": "2026-12-30T01:50:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "Stranger in a Strange Land is a 1961 science fiction novel by American author Robert A. Heinlein. It tells the story of Valentine Michael Smith, a human who comes to Earth in early adulthood after being born on the planet Mars and raised by Martians. The novel explores his interaction with—and eventual transformation of—terrestrial culture. The title is an allusion to the phrase in Exodus 2:22. According to Heinlein, the novel's working title was The Heretic. Several later editions of the book have promoted it as \"The most famous Science Fiction Novel ever written\".",
+    "user_notes": "Demo note: Iconic Science Fiction highlight by Robert A. Heinlein. Edit or replace with your own notes."
   },
   {
     "id": "robert-a-heinlein--starship-troopers",
@@ -141,11 +163,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Starship Troopers",
     "author": "Robert A. Heinlein",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/id/14630746-M.jpg?default=false",
     "date_added": "2026-12-30T01:49:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "Starship Troopers takes place in the midst of an interstellar war between the Terran Federation of Earth and the Arachnids (referred to as \"The Bugs\") of Klendathu. It is narrated as a series of flashbacks by Juan Rico, and is one of only a few Heinlein novels set out in this fashion. The novel opens with Rico aboard the corvette Rodger Young, about to embark on a raid against the planet of the \"Skinnies,\" who are allies of the Arachnids. We learn that he is a cap(sule) trooper in the Terran Federation's Mobile Infantry. The raid itself, one of the few instances of actual combat in the novel,…",
+    "user_notes": null
   },
   {
     "id": "robert-a-heinlein--the-moon-is-a-harsh-mistress",
@@ -157,7 +181,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14631258-M.jpg?default=false",
     "date_added": "2026-12-30T01:48:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "It is the late 21st Century and the Moon has been colonized -- as a giant, open, prison. Every aspect of life is overseen by the Federated Nations \"Lunar Authority\"; until one day when a self-aware Super-Computer, a Jack of all Trades Technician, an Anarchist Professor, and a beautiful Blonde Revolutionary decide to change their world. The conspirators' plans go along beautifully...for a while. TANSTAAFL! There ain't no such thing as a free lunch! Robert A. Heinlein was the most influential science fiction writer of his era, an influence so large that, as Samuel R. Delany notes, \"modern criti…",
+    "user_notes": null
   },
   {
     "id": "robert-a-heinlein--double-star",
@@ -169,7 +195,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14632131-M.jpg?default=false",
     "date_added": "2026-12-30T01:47:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "One minute, down and out actor Lorenzo Smythe was — as usual — in a bar, drinking away his troubles as he watched his career go down the tubes. Then a space pilot bought him a drink, and the next thing Smythe knew, he was shanghaied to Mars. Suddenly he found himself agreeing to the most difficult role of his career: impersonating an important politician who had been kidnapped. Peace with the Martians was at stake — failure to pull off the act could result in interplanetary war. And Smythe's own life was on the line — for if he wasn't assassinated, there was always the possibility that he mig…",
+    "user_notes": null
   },
   {
     "id": "robert-a-heinlein--the-door-into-summer",
@@ -181,7 +209,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/10118264-M.jpg?default=false",
     "date_added": "2026-12-30T01:46:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Electronics engineer Dan Davis has finally made the invention of a lifetime: a household robot with extraordinary abilities, destined to dramatically change the landscape of everyday routine. Then, with wild success just within reach, Dan's greedy partner and greedier fiancée trick him into taking the long sleep--suspended animation for thirty years. They never imagine that the future time in which Dan will awaken has mastered time travel, giving him a way to get back to them--and at them .",
+    "user_notes": null
   },
   {
     "id": "robert-a-heinlein--have-space-suit-will-travel",
@@ -193,7 +223,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/15413571-M.jpg?default=false",
     "date_added": "2026-12-30T01:45:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Have Space Suit—Will Travel by Robert A. Heinlein — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "robert-a-heinlein--citizen-of-the-galaxy",
@@ -205,7 +237,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14631510-M.jpg?default=false",
     "date_added": "2026-12-30T01:44:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "From helpless slave to beloved son to aspiring merchant to prodigal heir, Citizen of the Galaxy shows the inner and outer growth of a young man in a far-flung Galactic culture. From the moment he is bought and freed by the beggar Baslim (who is far more than he seems), young Toby learns the values of family, self-reliance, discipline, and self-knowledge. Galactic in its scope and personal in its depth, Citizen of the Galaxy is a well-crafted coming of age story set against a galaxy of contrasts. In a distant galaxy, the atrocity of slavery was alive and well, and young Thorby was just another…",
+    "user_notes": null
   },
   {
     "id": "robert-a-heinlein--time-enough-for-love",
@@ -217,7 +251,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/12736769-M.jpg?default=false",
     "date_added": "2026-12-30T01:43:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "As the door of the suite dilated, the man seated staring glumly out the window looked around.",
+    "user_notes": null
   },
   {
     "id": "robert-a-heinlein--the-puppet-masters",
@@ -229,7 +265,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14630675-M.jpg?default=false",
     "date_added": "2026-12-30T01:42:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "First came the news that a flying saucer had landed in Iowa. Then came the announcement that the whole thing was a hoax. End of story. Case closed. Except that two agents of the most secret intelligence agency in the U.S. government were on the scene and disappeared without reporting back. Then four more follow up agents also disappeared. So the head of the agency and his two top agents went in and managed to get out with their discovery: an invasion is underway by slug-like aliens who can touch a human and completely control his or her mind. What the humans know, they know. What the slugs wa…",
+    "user_notes": null
   },
   {
     "id": "robert-a-heinlein--methuselah-s-children",
@@ -241,7 +279,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14632198-M.jpg?default=false",
     "date_added": "2026-12-30T01:41:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Rear Cover Synopsis \"After the fall of the American Ayatollahs as foretold in 'Stranger in a Strange Land' and chronicled in 'Revolt in 2100', the United States of America at last fulfills the promise inherent in its first Revolution; for the first time in human history there is a nation with Liberty and Justice for all. No one may seize or harm the person or property of another, or invade his privacy, or force him to do his bidding. Americans are fiercely proud of their re-won liberties and the blood it cost them; NOTHING could make them foreswear those truths they hold self-evident. Nothing…",
+    "user_notes": null
   },
   {
     "id": "ursula-k-le-guin--the-left-hand-of-darkness",
@@ -249,11 +289,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "The Left Hand of Darkness",
     "author": "Ursula K. Le Guin",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/10618463-M.jpg?default=false",
     "date_added": "2026-12-30T01:40:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "Comment by Kim Stanley Robinson, on The Guardian's website: The Left Hand of Darkness by Ursula K Le Guin (1969) > One of my favorite novels is The Left Hand of Darkness, by Ursula K Le Guin. For more than 40 years I've been recommending this book to people who want to try science fiction for the first time, and it still serves very well for that. One of the things I like about it is how clearly it demonstrates that science fiction can have not only the usual virtues and pleasures of the novel, but also the startling and transformative power of the thought experiment. > In this case, the thou…",
+    "user_notes": "Demo note: Iconic Science Fiction highlight by Ursula K. Le Guin. Edit or replace with your own notes."
   },
   {
     "id": "ursula-k-le-guin--the-dispossessed",
@@ -261,11 +303,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "The Dispossessed",
     "author": "Ursula K. Le Guin",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/id/6979680-M.jpg?default=false",
     "date_added": "2026-12-30T01:39:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "Shevek, a brilliant physicist, decides to take action. He will seek answers, question the unquestionable, and attempt to tear down the walls of hatred that have isolated his planet of anarchists from the rest of the civilized universe. To do this dangerous task will mean giving up his family and possibly his life. Shevek must make the unprecedented journey to the planet, Anarres, to challenge the complex structures of life and living, and ignite the fires of change.",
+    "user_notes": null
   },
   {
     "id": "ursula-k-le-guin--a-wizard-of-earthsea",
@@ -277,7 +321,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/13617691-M.jpg?default=false",
     "date_added": "2026-12-30T01:38:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The first novel of Ursula K. Le Guin's must-read Earthsea Cycle. \"The magic of Earthsea is primal; the lessons of Earthsea remain as potent, as wise, and as necessary as anyone could dream.\" (Neil Gaiman) Ged was the greatest sorcerer in Earthsea, but in his youth he was the reckless Sparrowhawk. In his hunger for power and knowledge, he tampered with long-held secrets and loosed a terrible shadow upon the world. This is the tumultuous tale of his testing, how he mastered the mighty words of power, tamed an ancient dragon, and crossed death's threshold to restore the balance. With stories as…",
+    "user_notes": null
   },
   {
     "id": "ursula-k-le-guin--the-tombs-of-atuan",
@@ -289,7 +335,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/6633403-M.jpg?default=false",
     "date_added": "2026-12-30T01:37:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Arha's isolated existence as high priestess in the tombs of Atuan is jarred by a thief who seeks a special treasure.",
+    "user_notes": null
   },
   {
     "id": "ursula-k-le-guin--the-farthest-shore",
@@ -301,7 +349,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/6498990-M.jpg?default=false",
     "date_added": "2026-12-30T01:36:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "A young prince joins forces with a master wizard on a journey to discover a cause and remedy for the loss of magic in Earthsea. Darkness Threatens to overtake Earthsea. As the world and its wizards are losing their magic, Ged -- powerful Archmage, wizard, and dragonlord -- embarks on a sailing journey with highborn young prince, Arren. They travel far beyond the realm of death to discover the cause of these evil disturbances and to restore magic to a land desperately thirsty for it.",
+    "user_notes": null
   },
   {
     "id": "ursula-k-le-guin--the-lathe-of-heaven",
@@ -313,7 +363,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/26458-M.jpg?default=false",
     "date_added": "2026-12-30T01:35:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "“The Lathe of Heaven” ; 1971 ( Ursula Le Guin received the 1973 Locus Award for this story) George Orr has a gift – he is an effective dreamer: his dreams become reality when he wakes up. He is aware of his past and present, two or more sets of memories, although the people around him are only aware of the current reality. This science fiction story is set in Portland, Oregon, in/around the late 1990s - early 2000s. Orr begins to take drugs to suppress dreams but eventually he is sent to a psychotherapist, Dr. William Haber, who has developed an electronic machine, the Augmentor, which record…",
+    "user_notes": null
   },
   {
     "id": "ursula-k-le-guin--the-word-for-world-is-forest",
@@ -325,7 +377,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/2270607-M.jpg?default=false",
     "date_added": "2026-12-30T01:34:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Centuries in the future, Terrans have established a logging colony & military base named “New Tahiti” on a tree-covered planet whose small, green-furred, big-eyed inhabitants have a culture centered on lucid dreaming. Terran greed spirals around native innocence & wisdom, overturning the ancient society. Humans have learned interstellar travel from the Hainish (the origin-planet of all humanoid races, including Athsheans). Various planets have been expanding independently, but during the novel it’s learned that the League of All Worlds has been formed. News arrives via an ansible, a new disco…",
+    "user_notes": null
   },
   {
     "id": "ursula-k-le-guin--rocannon-s-world",
@@ -337,7 +391,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/1926090-M.jpg?default=false",
     "date_added": "2026-12-30T01:33:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Earth-scientist Rocannon has been leading an ethnological survey on a remote world populated by three native races: the cavern-dwelling Gdemiar, the elvish Fiia, and the warrior clan, Liuar. But when the technologically primitive planet is suddenly invaded by a fleet of ships from the stars, rebels against the League of All Worlds, Rocannon is the only survey member left alive. Marooned among alien peoples, he leads the battle to free this newly discovered world and finds that legends grow around him as he fights.",
+    "user_notes": null
   },
   {
     "id": "ursula-k-le-guin--planet-of-exile",
@@ -349,7 +405,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/9260689-M.jpg?default=false",
     "date_added": "2026-12-30T01:32:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Earth colony of Landin has been stranded on Werel for ten years—& ten of Werel’s years are over 600 terrestrial years. The lonely & dwindling human settlement is beginning to feel the strain. Every winter—a season that lasts for 15 years—the Earthmen have neighbors: the humanoid hilfs, a nomadic people who only settle down for the cruel cold spell. The hilfs fear the Earthmen, whom they think of as witches & call the farborns. But hilfs & farborns have common enemies: the hordes of ravaging barbarians called gaals & eerie preying snow ghouls. Will they join forces or be annihilated?",
+    "user_notes": null
   },
   {
     "id": "ursula-k-le-guin--city-of-illusions",
@@ -361,7 +419,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/1926091-M.jpg?default=false",
     "date_added": "2026-12-30T01:31:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "He was a fully grown man, alone in dense forest, with no trail to show where he had come from and no memory to tell who — or what — he was. His eyes were not the eyes of a human. The forest people took him in and raised him almost as a child, teaching him to speak, training him in forest lore, giving him all the knowledge they had. But they could not solve the riddle of his past, and at last he had to set out on a perilous quest to Es Toch, the City of the Shining, the Liars of Earth, the Enemy of Mankind. There he would find his true self ... and a universe of danger.",
+    "user_notes": null
   },
   {
     "id": "poul-anderson--guardians-of-time",
@@ -369,11 +429,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Guardians of Time",
     "author": "Poul Anderson",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/9726358-M.jpg?default=false",
     "date_added": "2026-12-30T01:30:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "Guardians of Time by Poul Anderson — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": "Demo note: Iconic Science Fiction highlight by Poul Anderson. Edit or replace with your own notes."
   },
   {
     "id": "poul-anderson--tau-zero",
@@ -381,11 +443,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Tau Zero",
     "author": "Poul Anderson",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/id/380391-M.jpg?default=false",
     "date_added": "2026-12-30T01:29:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "Poul Anderson's Tau Zero is an outstanding work of science fiction, in part because it combines two qualities that are often at odds in this genre: an interest in the emotional lives of its characters and a fascination with all things technological and scientific. In Tau Zero these components are not merely fused; they work together with a remarkable synergy that makes the novel much more than just a deep space adventure story.The novel centers on a ten-year interstellar voyage aboard the spaceship Leonora Christine, and it opens with members of the crew preparing for their departure from ear…",
+    "user_notes": null
   },
   {
     "id": "poul-anderson--the-broken-sword",
@@ -397,7 +461,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/8007613-M.jpg?default=false",
     "date_added": "2026-12-30T01:28:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Broken Sword by Poul Anderson — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "poul-anderson--brain-wave",
@@ -409,7 +475,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14887810-M.jpg?default=false",
     "date_added": "2026-12-30T01:27:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Brain Wave by Poul Anderson — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "poul-anderson--the-high-crusade",
@@ -421,7 +489,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/9317382-M.jpg?default=false",
     "date_added": "2026-12-30T01:26:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "In the year of grace 1345, as Sir Roger Baron de Tourneville is gathering an army to join King Edward III in the war against France, a most astonishing event occurs: a huge silver ship descends through the sky and lands in a pasture beside the little village of Ansby in northeastern Lincolnshire. The Wersgorix, whose scouting ship it is, are quite expert at taking over planets, and having determined from orbit that this one was suitable, they initiate standard world-conquering procedure. Ah, but this time it's no mere primitives the Wersgorix seek to enslave—they've launched their invasion ag…",
+    "user_notes": null
   },
   {
     "id": "poul-anderson--three-hearts-and-three-lions",
@@ -433,7 +503,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/479500-M.jpg?default=false",
     "date_added": "2026-12-30T01:25:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Holger Carlsen, wounded in Nazi-occupied Denmark, awakens to find himself in a magical land of knights, dragons, and sorcerers.",
+    "user_notes": null
   },
   {
     "id": "poul-anderson--the-boat-of-a-million-years",
@@ -445,7 +517,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/524448-M.jpg?default=false",
     "date_added": "2026-12-30T01:24:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "\"TO SAIL beyond the world-\" Hanno's voice faded away.",
+    "user_notes": null
   },
   {
     "id": "poul-anderson--time-patrol",
@@ -457,7 +531,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/759646-M.jpg?default=false",
     "date_added": "2026-12-30T01:23:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "This is a collection of Poul Anderson's time patrol stories. A master author whose knowledge was respected among his peers - and readers - in science fiction and fantasy. I've enjoyed his stories for many years which were well written and kept my interest, and this collection of his time patrol stories I would judge to be enjoyable by a wide range of readers. 12-24-19 gmb",
+    "user_notes": null
   },
   {
     "id": "poul-anderson--trader-to-the-stars",
@@ -469,7 +545,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/6570627-M.jpg?default=false",
     "date_added": "2026-12-30T01:22:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "From inside front jacket: TRADER TO THE STARS: Van Rijn boards a ship in space and discovers that he's captured a zoo. The race that had commanded the ship have hidden themselves among the other animals... and Nicholas, unable to operate the ship's controls, must determine which of the animals *can*. TERRITORY: Nicholas and a pretty young biotechnician are attacked by the natives of an ammonia-enveloped planet. Their only hope of escape lies in turning one faction against another... and then uniting them to meet still another. THE MASTER KEY: Van Rijn plays Sherlock Holmes as he lounges in hi…",
+    "user_notes": null
   },
   {
     "id": "poul-anderson--the-corridors-of-time",
@@ -481,7 +559,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/6481193-M.jpg?default=false",
     "date_added": "2026-12-30T01:21:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "In the 40th Century, the world is dividing into two camps - The Wardens, who control the Eastern Hemisphere, and the Rangers, who control Western. To Malcolm Lockridge, an ex-marine college student of the 20th century, the distinction between Good and Evil is an easy one to determine after he recruited by Storm Daraway, one of the leaders of the Wardens. Storm, using the cover story of hiring Lockridge to help recover some long lost Ukrainian Freedom Fighter gold buried in the Jutland, steals him away to Neolithic Denmark and fills him in on the war between the Wardens and the Rangers that is…",
+    "user_notes": null
   },
   {
     "id": "theodore-sturgeon--more-than-human",
@@ -489,11 +569,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "More Than Human",
     "author": "Theodore Sturgeon",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/13518107-M.jpg?default=false",
     "date_added": "2026-12-30T01:20:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "From the back cover of Del Rey paperback November 1978: The coming of the superman without a superego! Take six people -- extraordinary people. And stir in the melting pot of creation. Take away their human frailties. Burnish their strengths. And create a superman -- **Homo gestalt**, the last step in man's evolution. Now step back... and learn the meaning of fear!",
+    "user_notes": "Demo note: Iconic Science Fiction highlight by Theodore Sturgeon. Edit or replace with your own notes."
   },
   {
     "id": "theodore-sturgeon--the-dreaming-jewels",
@@ -501,11 +583,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "The Dreaming Jewels",
     "author": "Theodore Sturgeon",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/id/8265129-M.jpg?default=false",
     "date_added": "2026-12-30T01:19:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "Horty is an abused adopted boy who runs away and joins the circus. Now imagine this trope as written by one of the finest and most humane creators of tales about humanity - even when crystalline alien life forms and circus freaks can shame you into feeling like there needs to more love in the world.",
+    "user_notes": null
   },
   {
     "id": "theodore-sturgeon--venus-plus-x",
@@ -517,7 +601,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/4450093-M.jpg?default=false",
     "date_added": "2026-12-30T01:18:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Venus Plus X by Theodore Sturgeon — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "theodore-sturgeon--the-cosmic-rape",
@@ -529,7 +615,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/5542189-M.jpg?default=false",
     "date_added": "2026-12-30T01:17:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "It came from outer space: the Medusa, the inter-galactic conqueror, a hive-like being with a consuming appetite to absorb all life in the universe. Now the Medusa had reached Earth. It had taken control of its first human being. Through him it would possess all his fellows.",
+    "user_notes": null
   },
   {
     "id": "theodore-sturgeon--godbody",
@@ -541,7 +629,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/13087399-M.jpg?default=false",
     "date_added": "2026-12-30T01:16:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Godbody by Theodore Sturgeon — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "theodore-sturgeon--some-of-your-blood",
@@ -553,7 +643,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/542498-M.jpg?default=false",
     "date_added": "2026-12-30T01:15:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "\"When George Smith is arrested for assaulting a senior officer, a military psychiatrist is assinged to the case. The secret of George's past is unearthed, and ta history of blood lust and murder. Innovatively told through letters, interviews, and traditional narrative ...\"--Publisher's description.",
+    "user_notes": null
   },
   {
     "id": "theodore-sturgeon--e-pluribus-unicorn",
@@ -565,7 +657,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/7253367-M.jpg?default=false",
     "date_added": "2026-12-30T01:14:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Short story collection",
+    "user_notes": null
   },
   {
     "id": "theodore-sturgeon--caviar",
@@ -577,7 +671,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14896668-M.jpg?default=false",
     "date_added": "2026-12-30T01:13:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Caviar by Theodore Sturgeon — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "theodore-sturgeon--a-way-home",
@@ -589,7 +685,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/12504134-M.jpg?default=false",
     "date_added": "2026-12-30T01:12:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "A Way Home by Theodore Sturgeon — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "theodore-sturgeon--the-synthetic-man",
@@ -601,7 +699,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/15469926-M.jpg?default=false",
     "date_added": "2026-12-30T01:11:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Synthetic Man by Theodore Sturgeon — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "arthur-c-clarke--2001-a-space-odyssey",
@@ -609,11 +709,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "2001: A Space Odyssey",
     "author": "Arthur C. Clarke",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/15170836-M.jpg?default=false",
     "date_added": "2026-12-30T01:10:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "2001: A Space Odyssey by Arthur C. Clarke — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": "Demo note: Iconic Science Fiction highlight by Arthur C. Clarke. Edit or replace with your own notes."
   },
   {
     "id": "arthur-c-clarke--childhood-s-end",
@@ -621,11 +723,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Childhood's End",
     "author": "Arthur C. Clarke",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/id/210200-M.jpg?default=false",
     "date_added": "2026-12-30T01:09:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "Childhood's End is a 1953 science fiction novel by British author Arthur C. Clarke. The story follows the peaceful alien invasion of Earth by the mysterious Overlords, whose arrival ends all war, helps form a world government, and turns the planet into a near-utopia. Many questions are asked about the origins and mission of the aliens, but they avoid answering, preferring to remain in their ships, governing through indirect rule. Decades later, the Overlords eventually show themselves, and their impact on human culture leads to a Golden Age. However, the last generation of children on Earth b…",
+    "user_notes": null
   },
   {
     "id": "arthur-c-clarke--rendezvous-with-rama",
@@ -637,7 +741,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/13472608-M.jpg?default=false",
     "date_added": "2026-12-30T01:08:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Written in 1973, a massive 50 kilometre long alien cylinder begins to pass through the solar system provoking a hurried effort to intercept it. The closest available ship rushes to rendezvous so as to have a quick study before it gets too close to the sun. Able to enter via an airlock on one end of the ship, the crew explores the huge world found inside, a world full of wonder and mystery. As usual, the science is spot on. This is the best novel of Clarke's since 2001 and Childhood's End and is a truly grand adventure full of puzzles and ideas that lead you asking more questions than are answ…",
+    "user_notes": null
   },
   {
     "id": "arthur-c-clarke--the-city-and-the-stars",
@@ -649,7 +755,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/5540971-M.jpg?default=false",
     "date_added": "2026-12-30T01:07:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The City and the Stars by Arthur C. Clarke — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "arthur-c-clarke--the-fountains-of-paradise",
@@ -661,7 +769,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/6449963-M.jpg?default=false",
     "date_added": "2026-12-30T01:06:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "In the 22nd century visionary scientist Vannevar Morgan conceives the most grandiose engineering project of all time, and one which will revolutionize the future of humankind in space: a Space Elevator, 36,000 kilometers high, anchored to an equatorial island in the Indian Ocean.",
+    "user_notes": null
   },
   {
     "id": "arthur-c-clarke--the-songs-of-distant-earth",
@@ -673,7 +783,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/382269-M.jpg?default=false",
     "date_added": "2026-12-30T01:05:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The paradise of Thalassa is threatened by an evolutionary event brewing beneath the calm seas and by a spacecraft of refugees hovering in orbit above the planet. The arrival of a spaceship from Earth--destroyed when its sun went nova--carrying five million Earthlings in suspended animation, as well as an uncensored cultural record of Earth, threatens to destroy the paradisiacal planet of Thalassa.",
+    "user_notes": null
   },
   {
     "id": "arthur-c-clarke--2010-odyssey-two",
@@ -685,7 +797,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/4973783-M.jpg?default=false",
     "date_added": "2026-12-30T01:04:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "When 2001: A Space Odyssey first shocked, amazed, and delighted millions in the late 1960s, the novel was quickly recognized as a classic. Since then, its fame has grown steadily among the multitudes who have read the novel or seen the film based on it. Yet, along with almost universal acclaim, a host of questions has grown more insistent through the years: Who or what transformed Dave Bowman into the Star-Child? What purpose lay behind the transformation? What would become of the Star-Child? What alien purpose lay behind the monoliths on the Moon and out in space? What could drive HAL, a sta…",
+    "user_notes": null
   },
   {
     "id": "arthur-c-clarke--a-fall-of-moondust",
@@ -697,7 +811,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/2385598-M.jpg?default=false",
     "date_added": "2026-12-30T01:03:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "An early Arthur C. Clarke novel that takes place on the Moon. The setting is a future in which the Moon has become a tourist destination, and one of the attractions is a huge dust bowl on which one can sightsee from a \"dust cruiser\". Then there's a serious accident...... This is an excellent hard SF adventure.",
+    "user_notes": null
   },
   {
     "id": "arthur-c-clarke--earthlight",
@@ -709,7 +825,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/3742918-M.jpg?default=false",
     "date_added": "2026-12-30T01:02:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "From back cover Del Rey paperback September 1991: THE TIE THAT BINDS The human race had been born on a unique world... a world loaded with mineral wealth, unmatched elsewhere in the solar system. This accident of fate gave a flying start to man's technology -- but it made man dependent on his home world. What were the independent republics on Mars and Venus to do? United in a Federation, they were still dependent on Earth for such essentials as mercury, lead, uranium -- and modern technology could not survive without them. There had to be a better way...",
+    "user_notes": null
   },
   {
     "id": "arthur-c-clarke--imperial-earth",
@@ -721,7 +839,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/5295831-M.jpg?default=false",
     "date_added": "2026-12-30T01:01:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Duncan Makenzie is the latest generation of the 'first family' of Titan, a colonised moon of Saturn. Originally settled by his grandfather Malcolm Makenzie in the early 23rd century, Titan's economy has flourished based on the harvest and sale of hydrogen mined from the atmosphere, which is used to fuel the fusion engines of interplanetary spacecraft. As the plot opens in 2276, a number of factors are combining to make a diplomatic visit to the 'mother world' of Earth a necessity. Firstly, the forthcoming 500th anniversary of US Independence, which is bringing in colonists from the entire Sol…",
+    "user_notes": null
   },
   {
     "id": "ray-bradbury--fahrenheit-451",
@@ -729,11 +849,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Fahrenheit 451",
     "author": "Ray Bradbury",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/12993656-M.jpg?default=false",
     "date_added": "2026-12-30T01:00:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "Fahrenheit 451 is a 1953 dystopian novel by American writer Ray Bradbury. Often regarded as one of his best works, the novel presents a future American society where books are outlawed and \"firemen\" burn any that are found. The book's tagline explains the title as \"'the temperature at which book paper catches fire, and burns\": the autoignition temperature of paper. The lead character, Guy Montag, is a fireman who becomes disillusioned with his role of censoring literature and destroying knowledge, eventually quitting his job and committing himself to the preservation of literary and cultural…",
+    "user_notes": "Demo note: Iconic Science Fiction highlight by Ray Bradbury. Edit or replace with your own notes."
   },
   {
     "id": "ray-bradbury--the-martian-chronicles",
@@ -741,11 +863,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "The Martian Chronicles",
     "author": "Ray Bradbury",
     "genre": "Science Fiction",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/id/9346537-M.jpg?default=false",
     "date_added": "2026-12-30T00:59:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "This is a collection of science fiction short stories, cleverly cobbled together to form a coherent and very readable novel about a future colonization of Mars. As the stories progress chronologically the author tells how the first humans colonized Mars, initially sharing the planet with a handful of Martians. When Earth is devastated by nuclear war the colony is left to fend for itself and the colonists determine to build a new Earth on Mars.",
+    "user_notes": null
   },
   {
     "id": "ray-bradbury--the-illustrated-man",
@@ -757,7 +881,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/9345484-M.jpg?default=false",
     "date_added": "2026-12-30T00:58:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Illustrated Man is a 1951 collection of eighteen science fiction short stories by American writer Ray Bradbury. A recurring theme throughout the eighteen stories is the conflict of the cold mechanics of technology and the psychology of people. It was nominated for the International Fantasy Award in 1952.",
+    "user_notes": null
   },
   {
     "id": "ray-bradbury--something-wicked-this-way-comes",
@@ -769,7 +895,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/9346340-M.jpg?default=false",
     "date_added": "2026-12-30T00:57:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Few American novels written this century have endured in the heart and memory as has Ray Bradbury's unparalleled literary classic SOMETHING WICKED THIS WAY COMES. For those who still dream and remember, for those yet to experience the hypnotic power of its dark poetry, step inside. The show is about to begin. The carnival rolls in sometime after midnight, ushering in Halloween a week early. The shrill siren song of a calliope beckons to all with a seductive promise of dreams and youth regained. In this season of dying, Cooger & Dark's Pandemonium Shadow Show has come to Green Town, Illinois,…",
+    "user_notes": null
   },
   {
     "id": "ray-bradbury--dandelion-wine",
@@ -781,7 +909,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14831327-M.jpg?default=false",
     "date_added": "2026-12-30T00:56:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The summer of '28 was a vintage season for a growing boy. A summer of green apple trees, mowed lawns, and new sneakers. Of half-burnt firecrackers, of gathering dandelions, of Grandma's belly-busting dinner. It was a summer of sorrows and marvels and gold-fuzzed bees. A magical, timeless summer in the life of a twelve-year-old boy named Douglas Spaulding—remembered forever by the incomparable Ray Bradbury. Dandelion Wine is unique amongst the works of the popular author Ray Bradbury, in that it provides us with perhaps the clearest insight into the thoughts and feelings of the author. The boo…",
+    "user_notes": null
   },
   {
     "id": "ray-bradbury--the-october-country",
@@ -793,7 +923,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14828135-M.jpg?default=false",
     "date_added": "2026-12-30T00:55:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "\"The October Country is many places: a picturesque Mexican village where death is a tourist attraction; a city beneath the city where drowned lovers are silently reunited; a carnival midway where a tiny man's most cherished fantasy can be fulfilled night after night. Each of the stories in Ray Bradbury's masterful collection is a wonder, imagined by an acclaimed tale-teller writing from a place of shadows. But there is astonishing beauty here as well, born from a prose that enchants and enthralls, that chills like a long-after-midnight wind, that lifts the reader high above a sleeping Earth o…",
+    "user_notes": null
   },
   {
     "id": "ray-bradbury--i-sing-the-body-electric",
@@ -805,7 +937,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14828150-M.jpg?default=false",
     "date_added": "2026-12-30T00:54:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Eighteen stories with bizarre and whimsical themes which transcend time and space.",
+    "user_notes": null
   },
   {
     "id": "ray-bradbury--the-golden-apples-of-the-sun",
@@ -817,7 +951,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14828094-M.jpg?default=false",
     "date_added": "2026-12-30T00:53:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Bundel science-fiction verhalen",
+    "user_notes": null
   },
   {
     "id": "ray-bradbury--a-medicine-for-melancholy",
@@ -829,7 +965,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/14828124-M.jpg?default=false",
     "date_added": "2026-12-30T00:52:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "A Medicine for Melancholy by Ray Bradbury — classic Science Fiction work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "ray-bradbury--from-the-dust-returned",
@@ -841,7 +979,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/8291538-M.jpg?default=false",
     "date_added": "2026-12-30T00:51:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Ray Bradbury, America's most beloved storyteller, has spent a lifetime carrying readers to exhilarating and dangerous places, from dark street comers in unfamiliar cities and towns to the edge of the universe. Now, in an extraordinary flight of the imagination a half-century in the making, he takes us to a most wondrous destination: into the heart of an Eternal Family. They have lived for centuries in a house of legend and mystery in upper Illinois -- and they are not like other midwesterners. Rarely encountered in daylight hours, their children are curious and wild; their old ones have survi…",
+    "user_notes": null
   },
   {
     "id": "julio-cortazar--hopscotch",
@@ -849,11 +989,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Hopscotch",
     "author": "Julio Cortazar",
     "genre": "Argentine Literature",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/10282793-M.jpg?default=false",
     "date_added": "2026-12-30T00:50:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "Hopscotch by Julio Cortazar — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": "Demo note: Iconic Argentine Literature highlight by Julio Cortazar. Edit or replace with your own notes."
   },
   {
     "id": "julio-cortazar--blow-up-and-other-stories",
@@ -861,11 +1003,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Blow-Up and Other Stories",
     "author": "Julio Cortazar",
     "genre": "Argentine Literature",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": null,
     "date_added": "2026-12-30T00:49:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "Blow-Up and Other Stories by Julio Cortazar — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "julio-cortazar--cronopios-and-famas",
@@ -877,7 +1021,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/15395640-M.jpg?default=false",
     "date_added": "2026-12-30T00:48:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Cronopios and Famas by Julio Cortazar — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "julio-cortazar--bestiary",
@@ -889,7 +1035,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/5721778-M.jpg?default=false",
     "date_added": "2026-12-30T00:47:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Bestiary by Julio Cortazar — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "julio-cortazar--all-fires-the-fire",
@@ -901,7 +1049,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/8065429-M.jpg?default=false",
     "date_added": "2026-12-30T00:46:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "All Fires the Fire by Julio Cortazar — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "julio-cortazar--the-winners",
@@ -913,7 +1063,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/4909332-M.jpg?default=false",
     "date_added": "2026-12-30T00:45:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Winners by Julio Cortazar — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "julio-cortazar--62-a-model-kit",
@@ -925,7 +1077,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/1047775-M.jpg?default=false",
     "date_added": "2026-12-30T00:44:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "62: A Model Kit by Julio Cortazar — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "julio-cortazar--a-manual-for-manuel",
@@ -937,7 +1091,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/1047773-M.jpg?default=false",
     "date_added": "2026-12-30T00:43:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "A Manual for Manuel by Julio Cortazar — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "julio-cortazar--around-the-day-in-eighty-worlds",
@@ -949,7 +1105,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/966044-M.jpg?default=false",
     "date_added": "2026-12-30T00:42:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Around the Day in Eighty Worlds by Julio Cortazar — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "julio-cortazar--we-love-glenda-so-much",
@@ -961,7 +1119,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/10282793-M.jpg?default=false",
     "date_added": "2026-12-30T00:41:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "We Love Glenda So Much by Julio Cortazar — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "jorge-luis-borges--ficciones",
@@ -969,11 +1129,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Ficciones",
     "author": "Jorge Luis Borges",
     "genre": "Argentine Literature",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/10832290-M.jpg?default=false",
     "date_added": "2026-12-30T00:40:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "A collection of his short stories in which Borges often uses the labyrinth as a literary device to expound his ideas on all aspects of human life and endeavor. ---------- Contains: Tlön, Uqbar, Orbis Tertius",
+    "user_notes": "Demo note: Iconic Argentine Literature highlight by Jorge Luis Borges. Edit or replace with your own notes."
   },
   {
     "id": "jorge-luis-borges--the-aleph",
@@ -981,11 +1143,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "The Aleph",
     "author": "Jorge Luis Borges",
     "genre": "Argentine Literature",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/id/6937894-M.jpg?default=false",
     "date_added": "2026-12-30T00:39:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "Dazzling and unmistakable in style, resonant in meaning, Jorge Luis Borges' 'The Aleph and Other Stories' contains the best of Borges' fiction. Included also is a lengthy autobiographical essay written especially for this volume. The twenty stories in this book cover the whole span and all the various facets of Borges' forty-year career as a short story writer.",
+    "user_notes": null
   },
   {
     "id": "jorge-luis-borges--labyrinths",
@@ -997,7 +1161,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/10831408-M.jpg?default=false",
     "date_added": "2026-12-30T00:38:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Labyrinths is a collection of short stories and essays by the writer Jorge Luis Borges. It was translated into English, published soon after Borges won the International Publishers' Prize with Samuel Beckett. It includes, among other stories, \"Tlön, Uqbar, Orbis Tertius\", \"The Garden of Forking Paths\", and \"The Library of Babel\", three of Borges' most famous stories. Stories Tlön, Uqbar, Orbis Tertius The Garden of Forking Paths The Lottery in Babylon Pierre Menard, Author of the Quixote The Circular Ruins The Library of Babel Funes the Memorious The Shape of the Sword Theme of the Traitor an…",
+    "user_notes": null
   },
   {
     "id": "jorge-luis-borges--the-book-of-sand",
@@ -1009,7 +1175,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/2271791-M.jpg?default=false",
     "date_added": "2026-12-30T00:37:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Book of Sand by Jorge Luis Borges — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "jorge-luis-borges--a-universal-history-of-infamy",
@@ -1021,7 +1189,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/9300042-M.jpg?default=false",
     "date_added": "2026-12-30T00:36:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "A Universal History of Infamy by Jorge Luis Borges — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "jorge-luis-borges--dreamtigers",
@@ -1033,7 +1203,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/9311377-M.jpg?default=false",
     "date_added": "2026-12-30T00:35:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Dreamtigers by Jorge Luis Borges — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "jorge-luis-borges--doctor-brodie-s-report",
@@ -1045,7 +1217,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/97008-M.jpg?default=false",
     "date_added": "2026-12-30T00:34:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Doctor Brodie's Report by Jorge Luis Borges — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "jorge-luis-borges--the-book-of-imaginary-beings",
@@ -1057,7 +1231,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/402622-M.jpg?default=false",
     "date_added": "2026-12-30T00:33:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Book of Imaginary Beings by Jorge Luis Borges — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "jorge-luis-borges--other-inquisitions",
@@ -1069,7 +1245,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/156826-M.jpg?default=false",
     "date_added": "2026-12-30T00:32:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Other Inquisitions by Jorge Luis Borges — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "jorge-luis-borges--six-problems-for-don-isidro-parodi",
@@ -1081,7 +1259,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/6562964-M.jpg?default=false",
     "date_added": "2026-12-30T00:31:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Six Problems for Don Isidro Parodi by Jorge Luis Borges — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "juan-jose-saer--the-witness",
@@ -1089,11 +1269,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "The Witness",
     "author": "Juan Jose Saer",
     "genre": "Argentine Literature",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/900312-M.jpg?default=false",
     "date_added": "2026-12-30T00:30:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "The Witness by Juan Jose Saer — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": "Demo note: Iconic Argentine Literature highlight by Juan Jose Saer. Edit or replace with your own notes."
   },
   {
     "id": "juan-jose-saer--nobody-nothing-never",
@@ -1101,11 +1283,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Nobody Nothing Never",
     "author": "Juan Jose Saer",
     "genre": "Argentine Literature",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/id/900356-M.jpg?default=false",
     "date_added": "2026-12-30T00:29:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "Nobody Nothing Never by Juan Jose Saer — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "juan-jose-saer--the-event",
@@ -1117,7 +1301,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/900343-M.jpg?default=false",
     "date_added": "2026-12-30T00:28:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Event by Juan Jose Saer — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "juan-jose-saer--the-investigation",
@@ -1129,7 +1315,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": null,
     "date_added": "2026-12-30T00:27:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Investigation by Juan Jose Saer — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "juan-jose-saer--scars",
@@ -1141,7 +1329,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/10350378-M.jpg?default=false",
     "date_added": "2026-12-30T00:26:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Scars by Juan Jose Saer — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "juan-jose-saer--the-clouds",
@@ -1153,7 +1343,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/10302651-M.jpg?default=false",
     "date_added": "2026-12-30T00:25:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Clouds by Juan Jose Saer — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "juan-jose-saer--glosa",
@@ -1165,7 +1357,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/5024832-M.jpg?default=false",
     "date_added": "2026-12-30T00:24:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Glosa by Juan Jose Saer — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "juan-jose-saer--el-limonero-real",
@@ -1177,7 +1371,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/4447287-M.jpg?default=false",
     "date_added": "2026-12-30T00:23:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "El limonero real by Juan Jose Saer — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "juan-jose-saer--la-grande",
@@ -1189,7 +1385,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/10246410-M.jpg?default=false",
     "date_added": "2026-12-30T00:22:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "La Grande--Saer's final novel, which is also a fantastic entry-point to his world--centers around two related stories: that of Gutiérrez, his sudden departure from Argentina thirty years before, and his equally mysterious return; and that of \"precisionism,\" a literary movement founded by a rather dangerous fraud.",
+    "user_notes": null
   },
   {
     "id": "juan-jose-saer--la-mayor",
@@ -1201,7 +1399,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/5357914-M.jpg?default=false",
     "date_added": "2026-12-30T00:21:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "La mayor by Juan Jose Saer — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "carlos-gamerro--the-islands",
@@ -1209,11 +1409,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "The Islands",
     "author": "Carlos Gamerro",
     "genre": "Argentine Literature",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": null,
     "date_added": "2026-12-30T00:20:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "The Islands by Carlos Gamerro — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": "Demo note: Iconic Argentine Literature highlight by Carlos Gamerro. Edit or replace with your own notes."
   },
   {
     "id": "carlos-gamerro--an-open-secret",
@@ -1221,11 +1423,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "An Open Secret",
     "author": "Carlos Gamerro",
     "genre": "Argentine Literature",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/isbn/9781906548483-M.jpg?default=false",
     "date_added": "2026-12-30T00:19:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "An Open Secret by Carlos Gamerro — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "carlos-gamerro--the-adventure-of-the-busts-of-eva-peron",
@@ -1237,7 +1441,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/10240670-M.jpg?default=false",
     "date_added": "2026-12-30T00:18:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "The Adventure of the Busts of Eva Peron by Carlos Gamerro — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "carlos-gamerro--el-sueno-del-senor-juez",
@@ -1249,7 +1455,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/13803432-M.jpg?default=false",
     "date_added": "2026-12-30T00:17:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "El sueño del señor juez by Carlos Gamerro — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "carlos-gamerro--cardenio",
@@ -1261,7 +1469,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/isbn/9876284010-M.jpg?default=false",
     "date_added": "2026-12-30T00:16:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Cardenio by Carlos Gamerro — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "carlos-gamerro--la-jaula-de-los-onas",
@@ -1273,7 +1483,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/15634859-M.jpg?default=false",
     "date_added": "2026-12-30T00:15:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "La jaula de los onas by Carlos Gamerro — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "carlos-gamerro--ficciones-barrocas",
@@ -1285,7 +1497,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/8452519-M.jpg?default=false",
     "date_added": "2026-12-30T00:14:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Ficciones barrocas by Carlos Gamerro — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "carlos-gamerro--facundo-o-martin-fierro",
@@ -1297,7 +1511,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/isbn/9789500752695-M.jpg?default=false",
     "date_added": "2026-12-30T00:13:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Facundo o Martín Fierro by Carlos Gamerro — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "carlos-gamerro--borges-y-los-clasicos",
@@ -1309,7 +1525,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/12327201-M.jpg?default=false",
     "date_added": "2026-12-30T00:12:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Borges y los clásicos by Carlos Gamerro — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "carlos-gamerro--el-nacimiento-de-la-tragedia",
@@ -1321,7 +1539,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": null,
     "date_added": "2026-12-30T00:11:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "El nacimiento de la tragedia by Carlos Gamerro — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "abelardo-castillo--el-que-tiene-sed",
@@ -1329,11 +1549,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "El que tiene sed",
     "author": "Abelardo Castillo",
     "genre": "Argentine Literature",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 5,
     "cover_url": "https://covers.openlibrary.org/b/id/2292371-M.jpg?default=false",
     "date_added": "2026-12-30T00:10:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-20T18:00:00.000Z",
+    "description": "El que tiene sed by Abelardo Castillo — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": "Demo note: Iconic Argentine Literature highlight by Abelardo Castillo. Edit or replace with your own notes."
   },
   {
     "id": "abelardo-castillo--cronica-de-un-iniciado",
@@ -1341,11 +1563,13 @@ export const SEED_BOOKS = Object.freeze([
     "title": "Crónica de un iniciado",
     "author": "Abelardo Castillo",
     "genre": "Argentine Literature",
-    "status": "unread",
-    "rating": null,
+    "status": "completed",
+    "rating": 4,
     "cover_url": "https://covers.openlibrary.org/b/id/4014940-M.jpg?default=false",
     "date_added": "2026-12-30T00:09:00.000Z",
-    "date_completed": null
+    "date_completed": "2026-12-22T18:00:00.000Z",
+    "description": "Crónica de un iniciado by Abelardo Castillo — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "abelardo-castillo--la-casa-de-ceniza",
@@ -1357,7 +1581,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/4912666-M.jpg?default=false",
     "date_added": "2026-12-30T00:08:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "\"Novela gótica estructurada bajo un plan de intranquilizadora cerebralidad. El narrador atrapado en el delirio de un artista soberbio y demente, se enfrenta a una verdad enloquecedora sobre el espíritu humano en toda su belleza y su maldad\"--Handbook of Latin American Studies, v. 58.",
+    "user_notes": null
   },
   {
     "id": "abelardo-castillo--el-evangelio-segun-van-hutten",
@@ -1369,7 +1595,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/3708822-M.jpg?default=false",
     "date_added": "2026-12-30T00:07:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "El evangelio según Van Hutten by Abelardo Castillo — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "abelardo-castillo--las-otras-puertas",
@@ -1381,7 +1609,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/12946974-M.jpg?default=false",
     "date_added": "2026-12-30T00:06:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Las otras puertas by Abelardo Castillo — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "abelardo-castillo--cuentos-crueles",
@@ -1393,7 +1623,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/5233834-M.jpg?default=false",
     "date_added": "2026-12-30T00:05:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Cuentos crueles by Abelardo Castillo — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "abelardo-castillo--los-mundos-reales",
@@ -1405,7 +1637,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/2291069-M.jpg?default=false",
     "date_added": "2026-12-30T00:04:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Los mundos reales by Abelardo Castillo — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "abelardo-castillo--las-panteras-y-el-templo",
@@ -1417,7 +1651,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/3348694-M.jpg?default=false",
     "date_added": "2026-12-30T00:03:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Las panteras y el templo by Abelardo Castillo — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "abelardo-castillo--el-cruce-del-aqueronte",
@@ -1429,7 +1665,9 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/13838360-M.jpg?default=false",
     "date_added": "2026-12-30T00:02:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "El cruce del Aqueronte by Abelardo Castillo — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   },
   {
     "id": "abelardo-castillo--israfel",
@@ -1441,6 +1679,8 @@ export const SEED_BOOKS = Object.freeze([
     "rating": null,
     "cover_url": "https://covers.openlibrary.org/b/id/1052116-M.jpg?default=false",
     "date_added": "2026-12-30T00:01:00.000Z",
-    "date_completed": null
+    "date_completed": null,
+    "description": "Israfel by Abelardo Castillo — classic Argentine Literature work cataloged from Open Library.",
+    "user_notes": null
   }
 ]);

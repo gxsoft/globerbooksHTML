@@ -1,11 +1,11 @@
 /**
- * Single Source of Truth application metadata (Master HTML Guide v4.0).
+ * Single Source of Truth application metadata (Master HTML Guide v4.0 — v1.3).
  */
 export const APP_META = Object.freeze({
   projectSlug: 'globerbooks',
   title: 'GloberBooks — Personal Reading List Tracker',
-  version: 'v1.0',
-  generatedAt: '30/12/2026 04:40',
+  version: 'v1.3',
+  generatedAt: '31/12/2026 11:35',
   changelog:
-    'Initial v1.0 self-contained browser-only release: 120 Open Library books, 12 authors with photos, 5-star yellow inline rating, live Open Library lookup, dual Ghost SVGs, and v4.0 dual Popover/Pop-up UX.',
+    'v1.3: Universal draggable & resizable floating windows (Book Details, Add/Edit Book, Add/Edit Author, Confirm, Fallback), direct click on author photo or name opens Edit Author, adjacent author filter chip, Book (Open Library + User Notes) & Author (lifespan + bio) Popovers, Header Dashboard toggle + Table/Cards/Authors switcher, 3-icon status bar, pre-rated classics, Demo Books / confirmed Delete DB, and bulk Status/Delete/Print PDF.',
 });

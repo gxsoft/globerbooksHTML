@@ -11,6 +11,7 @@ export const MAX_TITLE_LENGTH = 500;
 export const MAX_AUTHOR_LENGTH = 200;
 export const MAX_GENRE_LENGTH = 100;
 export const MAX_COVER_URL_LENGTH = 2048;
+export const MAX_DESCRIPTION_LENGTH = 2000;
 
 /**
  * Convert arbitrary text into a URL-safe lowercase ASCII slug segment.
@@ -204,9 +205,39 @@ export function validateGenre(genre) {
 }
 
 /**
+ * Validate an optional plain-text field (`description` or `user_notes`) up to `maxLength`.
+ * @param {unknown} value - Raw text input.
+ * @param {string} fieldName - Field identifier for error reporting.
+ * @param {number} [maxLength=2000] - Maximum allowed characters.
+ * @returns {string|null} Trimmed text or null.
+ */
+export function validateOptionalText(value, fieldName, maxLength = MAX_DESCRIPTION_LENGTH) {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  if (typeof value !== 'string') {
+    throw new ValidationError(`${fieldName} must be a string or null`, 'VALIDATION_ERROR', [
+      { field: fieldName, message: `${fieldName} must be a string or null` },
+    ]);
+  }
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+  if (trimmed.length > maxLength) {
+    throw new ValidationError(
+      `${fieldName} must not exceed ${maxLength} characters`,
+      'VALIDATION_ERROR',
+      [{ field: fieldName, message: `Maximum length is ${maxLength} characters` }],
+    );
+  }
+  return trimmed;
+}
+
+/**
  * Validate payload for creating a new book (POST /api/v1/books).
  * @param {unknown} payload - Raw request body.
- * @returns {{title: string, author: string, status: string, genre: string|null, cover_url: string|null, force: boolean}}
+ * @returns {object} Validated new book fields.
  */
 export function validateNewBookInput(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -218,6 +249,8 @@ export function validateNewBookInput(payload) {
     status: validateStatus(payload.status, true),
     genre: validateGenre(payload.genre),
     cover_url: validateCoverUrl(payload.cover_url),
+    description: validateOptionalText(payload.description, 'description', MAX_DESCRIPTION_LENGTH),
+    user_notes: validateOptionalText(payload.user_notes, 'user_notes', MAX_DESCRIPTION_LENGTH),
     force: Boolean(payload.force),
   };
 }
@@ -232,21 +265,15 @@ export function validateBookUpdateInput(payload) {
     throw new ValidationError('Update payload must be a JSON object', 'VALIDATION_ERROR');
   }
   const updates = {};
-  if ('title' in payload) {
-    updates.title = validateTitle(payload.title);
-  }
-  if ('author' in payload) {
-    updates.author = validateAuthor(payload.author);
-  }
-  if ('genre' in payload) {
-    updates.genre = validateGenre(payload.genre);
-  }
-  if ('cover_url' in payload) {
-    updates.cover_url = validateCoverUrl(payload.cover_url);
-  }
+  if ('title' in payload) updates.title = validateTitle(payload.title);
+  if ('author' in payload) updates.author = validateAuthor(payload.author);
+  if ('genre' in payload) updates.genre = validateGenre(payload.genre);
+  if ('cover_url' in payload) updates.cover_url = validateCoverUrl(payload.cover_url);
+  if ('description' in payload) updates.description = validateOptionalText(payload.description, 'description', MAX_DESCRIPTION_LENGTH);
+  if ('user_notes' in payload) updates.user_notes = validateOptionalText(payload.user_notes, 'user_notes', MAX_DESCRIPTION_LENGTH);
   if (Object.keys(updates).length === 0) {
     throw new ValidationError(
-      'At least one editable field (title, author, genre, cover_url) must be provided',
+      'At least one editable field (title, author, genre, cover_url, description, user_notes) must be provided',
       'VALIDATION_ERROR',
     );
   }
