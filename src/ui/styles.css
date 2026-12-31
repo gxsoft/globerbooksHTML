@@ -166,13 +166,10 @@ body { margin: 0; font-family: var(--font-sans); background: var(--bg-page); col
 .badge-status-completed { background: rgba(21, 128, 61, 0.16); color: var(--status-completed); }
 
 .book-title { margin: 0; font-family: var(--font-serif); font-size: 1.08rem; line-height: 1.24; color: var(--text-primary); cursor: help; }
-.book-author-row { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .book-author-trigger { display: inline-flex; align-items: center; gap: 7px; padding: 2px 6px 2px 2px; border: none; background: transparent; border-radius: 999px; font: 0.84rem var(--font-sans); color: var(--text-secondary); cursor: pointer; align-self: flex-start; transition: background-color 0.15s; }
 .book-author-trigger:hover { background: rgba(2, 89, 139, 0.1); }
 .book-author-name { color: var(--ol-blue); font-weight: 600; text-decoration: underline; text-decoration-color: transparent; transition: text-decoration-color 0.15s; }
 .book-author-trigger:hover .book-author-name { text-decoration-color: currentColor; }
-.author-filter-chip { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-surface-alt); color: var(--text-muted); cursor: pointer; }
-.author-filter-chip:hover { color: var(--ol-blue); border-color: var(--ol-blue); }
 .author-avatar-mini { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; border: 1px solid var(--border-color); flex-shrink: 0; background: var(--bg-surface-alt); }
 .author-avatar-mini img, .author-avatar-mini svg { display: block; width: 100%; height: 100%; object-fit: cover; }
 

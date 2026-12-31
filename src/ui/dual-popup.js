@@ -32,18 +32,13 @@ export function buildBookPopupBodyHtml(book, authorRecord = null) {
           (book.genre ? `<span class="badge-pill badge-genre">${escHtml(book.genre)}</span>` : '') +
         `</div>` +
         `<h4 class="book-title" style="font-size:1.28rem;">${escHtml(book.title)}</h4>` +
-        `<div class="book-author-row">` +
-          `<button type="button" class="book-author-trigger" data-edit-author="${escHtml(book.author_id || '')}" data-popover-author-id="${escHtml(book.author_id || '')}" title="Click to edit ${safeAuthor}">` +
-            `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
-            `<span>by <strong class="book-author-name">${safeAuthor}</strong>` +
-            (lifespan ? ` (${escHtml(lifespan)})` : '') +
-            (authorRecord?.openlibrary_key ? ` · <code>${escHtml(authorRecord.openlibrary_key)}</code>` : '') +
-            `</span>` +
-          `</button>` +
-          `<button type="button" class="author-filter-chip" data-filter-author-name="${safeAuthor}" title="Filter books by ${safeAuthor}" aria-label="Filter books by ${safeAuthor}">` +
-            `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>` +
-          `</button>` +
-        `</div>` +
+        `<button type="button" class="book-author-trigger" data-filter-author-name="${safeAuthor}" data-popover-author-id="${escHtml(book.author_id || '')}" title="Click to filter books by ${safeAuthor}">` +
+          `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
+          `<span>by <strong class="book-author-name">${safeAuthor}</strong>` +
+          (lifespan ? ` (${escHtml(lifespan)})` : '') +
+          (authorRecord?.openlibrary_key ? ` · <code>${escHtml(authorRecord.openlibrary_key)}</code>` : '') +
+          `</span>` +
+        `</button>` +
         renderInlineYellowStars(book) +
         `<div style="font-size:0.77rem; color:var(--text-muted); display:flex; flex-direction:column; gap:2px; margin-top:4px;">` +
           `<span>Added: ${escHtml(String(book.date_added || '').slice(0, 10))}</span>` +
@@ -156,7 +151,10 @@ export function createDualPopupSystem({ getState, doc = document, win = window }
     doc.getElementById('popoverTitle').textContent = author.name;
     const bioText = author.summary || `Cataloged author on Open Library (${author.openlibrary_key || 'local entry'}).`;
     doc.getElementById('popoverBody').innerHTML = `<p style="margin:0;">${escHtml(bioText)}</p>`;
-    doc.getElementById('popoverHint').textContent = 'Click author photo or name to open Edit Author';
+    doc.getElementById('popoverHint').textContent =
+      state.viewMode === 'authors'
+        ? 'Click author photo or name to open Edit Author'
+        : 'Click author photo or name to filter books by this author';
     pop.classList.add('is-visible');
     pop.setAttribute('aria-hidden', 'false');
     positionPopoverNearPoint(x, y);

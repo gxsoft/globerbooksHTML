@@ -73,15 +73,10 @@ export function renderBookItemHtml(book, authorsById, selectedIds = new Set()) {
             genreBadge + notesBadge +
           `</div>` +
           `<h3 class="book-title" data-popover-book-id="${safeId}">${escHtml(book.title)}</h3>` +
-          `<div class="book-author-row">` +
-            `<button type="button" class="book-author-trigger" data-edit-author="${safeAuthorId}" data-popover-author-id="${safeAuthorId}" title="Click to edit ${safeAuthor}">` +
-              `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
-              `<span>by <strong class="book-author-name">${safeAuthor}</strong></span>` +
-            `</button>` +
-            `<button type="button" class="author-filter-chip" data-filter-author-name="${safeAuthor}" title="Filter books by ${safeAuthor}" aria-label="Filter books by ${safeAuthor}">` +
-              `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>` +
-            `</button>` +
-          `</div>` +
+          `<button type="button" class="book-author-trigger" data-filter-author-name="${safeAuthor}" data-popover-author-id="${safeAuthorId}" title="Click to filter books by ${safeAuthor}">` +
+            `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
+            `<span>by <strong class="book-author-name">${safeAuthor}</strong></span>` +
+          `</button>` +
         `</div>` +
       `</div>` +
       `<div class="book-rating-cell">${renderInlineYellowStars(book)}</div>` +

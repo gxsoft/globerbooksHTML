@@ -173,13 +173,10 @@ body { margin: 0; font-family: var(--font-sans); background: var(--bg-page); col
 .badge-status-completed { background: rgba(21, 128, 61, 0.16); color: var(--status-completed); }
 
 .book-title { margin: 0; font-family: var(--font-serif); font-size: 1.08rem; line-height: 1.24; color: var(--text-primary); cursor: help; }
-.book-author-row { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .book-author-trigger { display: inline-flex; align-items: center; gap: 7px; padding: 2px 6px 2px 2px; border: none; background: transparent; border-radius: 999px; font: 0.84rem var(--font-sans); color: var(--text-secondary); cursor: pointer; align-self: flex-start; transition: background-color 0.15s; }
 .book-author-trigger:hover { background: rgba(2, 89, 139, 0.1); }
 .book-author-name { color: var(--ol-blue); font-weight: 600; text-decoration: underline; text-decoration-color: transparent; transition: text-decoration-color 0.15s; }
 .book-author-trigger:hover .book-author-name { text-decoration-color: currentColor; }
-.author-filter-chip { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-surface-alt); color: var(--text-muted); cursor: pointer; }
-.author-filter-chip:hover { color: var(--ol-blue); border-color: var(--ol-blue); }
 .author-avatar-mini { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; border: 1px solid var(--border-color); flex-shrink: 0; background: var(--bg-surface-alt); }
 .author-avatar-mini img, .author-avatar-mini svg { display: block; width: 100%; height: 100%; object-fit: cover; }
 
@@ -3129,7 +3126,7 @@ const APP_META = Object.freeze({
   version: 'v1.3',
   generatedAt: '31/12/2026 11:35',
   changelog:
-    'v1.3: Universal draggable & resizable floating windows (Book Details, Add/Edit Book, Add/Edit Author, Confirm, Fallback), direct click on author photo or name opens Edit Author, adjacent author filter chip, Book (Open Library + User Notes) & Author (lifespan + bio) Popovers, Header Dashboard toggle + Table/Cards/Authors switcher, 3-icon status bar, pre-rated classics, Demo Books / confirmed Delete DB, and bulk Status/Delete/Print PDF.',
+    'v1.3: Universal draggable & resizable floating windows (Book Details, Add/Edit Book, Add/Edit Author, Confirm, Fallback), context-aware author click (filters Books in Books view; opens Edit Author in Authors view), Book (Open Library + User Notes) & Author (lifespan + bio) Popovers, Header Dashboard toggle + Table/Cards/Authors switcher, 3-icon status bar, pre-rated classics, Demo Books / confirmed Delete DB, and bulk Status/Delete/Print PDF.',
 });
 
 /* --- src/data/seed-authors.js --- */
@@ -5380,15 +5377,10 @@ function renderBookItemHtml(book, authorsById, selectedIds = new Set()) {
             genreBadge + notesBadge +
           `</div>` +
           `<h3 class="book-title" data-popover-book-id="${safeId}">${escHtml(book.title)}</h3>` +
-          `<div class="book-author-row">` +
-            `<button type="button" class="book-author-trigger" data-edit-author="${safeAuthorId}" data-popover-author-id="${safeAuthorId}" title="Click to edit ${safeAuthor}">` +
-              `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
-              `<span>by <strong class="book-author-name">${safeAuthor}</strong></span>` +
-            `</button>` +
-            `<button type="button" class="author-filter-chip" data-filter-author-name="${safeAuthor}" title="Filter books by ${safeAuthor}" aria-label="Filter books by ${safeAuthor}">` +
-              `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>` +
-            `</button>` +
-          `</div>` +
+          `<button type="button" class="book-author-trigger" data-filter-author-name="${safeAuthor}" data-popover-author-id="${safeAuthorId}" title="Click to filter books by ${safeAuthor}">` +
+            `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
+            `<span>by <strong class="book-author-name">${safeAuthor}</strong></span>` +
+          `</button>` +
         `</div>` +
       `</div>` +
       `<div class="book-rating-cell">${renderInlineYellowStars(book)}</div>` +
@@ -5856,18 +5848,13 @@ function buildBookPopupBodyHtml(book, authorRecord = null) {
           (book.genre ? `<span class="badge-pill badge-genre">${escHtml(book.genre)}</span>` : '') +
         `</div>` +
         `<h4 class="book-title" style="font-size:1.28rem;">${escHtml(book.title)}</h4>` +
-        `<div class="book-author-row">` +
-          `<button type="button" class="book-author-trigger" data-edit-author="${escHtml(book.author_id || '')}" data-popover-author-id="${escHtml(book.author_id || '')}" title="Click to edit ${safeAuthor}">` +
-            `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
-            `<span>by <strong class="book-author-name">${safeAuthor}</strong>` +
-            (lifespan ? ` (${escHtml(lifespan)})` : '') +
-            (authorRecord?.openlibrary_key ? ` · <code>${escHtml(authorRecord.openlibrary_key)}</code>` : '') +
-            `</span>` +
-          `</button>` +
-          `<button type="button" class="author-filter-chip" data-filter-author-name="${safeAuthor}" title="Filter books by ${safeAuthor}" aria-label="Filter books by ${safeAuthor}">` +
-            `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>` +
-          `</button>` +
-        `</div>` +
+        `<button type="button" class="book-author-trigger" data-filter-author-name="${safeAuthor}" data-popover-author-id="${escHtml(book.author_id || '')}" title="Click to filter books by ${safeAuthor}">` +
+          `<span class="author-avatar-mini">${buildAuthorMiniAvatarMarkup(book.author, authorRecord)}</span>` +
+          `<span>by <strong class="book-author-name">${safeAuthor}</strong>` +
+          (lifespan ? ` (${escHtml(lifespan)})` : '') +
+          (authorRecord?.openlibrary_key ? ` · <code>${escHtml(authorRecord.openlibrary_key)}</code>` : '') +
+          `</span>` +
+        `</button>` +
         renderInlineYellowStars(book) +
         `<div style="font-size:0.77rem; color:var(--text-muted); display:flex; flex-direction:column; gap:2px; margin-top:4px;">` +
           `<span>Added: ${escHtml(String(book.date_added || '').slice(0, 10))}</span>` +
@@ -5980,7 +5967,10 @@ function createDualPopupSystem({ getState, doc = document, win = window }) {
     doc.getElementById('popoverTitle').textContent = author.name;
     const bioText = author.summary || `Cataloged author on Open Library (${author.openlibrary_key || 'local entry'}).`;
     doc.getElementById('popoverBody').innerHTML = `<p style="margin:0;">${escHtml(bioText)}</p>`;
-    doc.getElementById('popoverHint').textContent = 'Click author photo or name to open Edit Author';
+    doc.getElementById('popoverHint').textContent =
+      state.viewMode === 'authors'
+        ? 'Click author photo or name to open Edit Author'
+        : 'Click author photo or name to filter books by this author';
     pop.classList.add('is-visible');
     pop.setAttribute('aria-hidden', 'false');
     positionPopoverNearPoint(x, y);

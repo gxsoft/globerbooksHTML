@@ -203,7 +203,8 @@ describe('ui-helpers & dual Ghost SVGs', () => {
     // Assert
     expect(booksHtml).toContain('Foundation');
     expect(booksHtml).toContain('data-fallback-book-id="isaac-asimov--foundation"');
-    expect(booksHtml).toContain('data-edit-author="isaac-asimov"');
+    expect(booksHtml).toContain('data-filter-author-name="Isaac Asimov"');
+    expect(booksHtml).not.toContain('data-edit-author=');
     expect(booksHtml).toContain('Your rating: 5★');
     expect(booksHtml).not.toContain('onclick=');
     expect(booksHtml).not.toContain('onerror=');
